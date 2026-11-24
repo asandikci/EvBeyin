@@ -1,13 +1,71 @@
 # Ev Beyin
 
-```mermaid
-classDiagram
-    Animal <|-- Dog
-    Animal <|-- Cat
-
-    User "1" --> "*" Post : creates
-    Post "1" *-- "*" Comment : contains
-
-    User ..> AuthService : uses
-    Repository ..|> IRepository : implements
-```
+## İsterler
+- Ana Sınıflar
+  - Main / Application
+  - Aydınlatma Cihazı [Soyut]
+    - Tavan Lambası
+    - Abajur
+    - ...
+  - Sensör [Soyut]
+    - Açıklık Sensörü [Soyut]
+      - Kapı Sensörü
+      - Pencere Sensörü
+    - Hareket Sensörü
+    - Duman Sensörü
+    - Su Baskını Sensörü
+  - İklimlendirme [Soyut]
+    - Klima
+    - Vantilatör
+    - Kombi [Soyut]
+      - Yoğuşmalı
+      - ...
+  - Ekran [Soyut]
+    - Televizyon
+    - Monitör
+    - ...
+  - Ses Sistemleri [Soyut]
+    - Hoparlör
+    - Alarm
+    - Zil
+    - ...
+  - Kilit [Soyut]
+    - Dış Kapı Kilidi
+    - Oda Kilidi
+    - ...
+  - Ev Aletleri [Soyut]
+    - Robot Süpürge
+    - Çamaşır
+    - Bulaşık
+    - Fırın
+      - Mikrodolga Fırın
+      - ...
+    - Buzdolabı
+    - Kahve Makinesi
+    - Mikser
+- Arayüzler
+  - AcipKapatilabilir
+  - ParlaklikAyarlanabilir
+  - SesAyarlanabilir
+  - SicaklikAyarlanabilir
+  - HizAyarlanabilir (?)
+  - HareketAlgilayabilir
+  - DurumBildirebilir
+  - UzaktanKontrolEdilebilir
+  - Programlanabilir
+- Yardımcı Sınıflar
+  - CihazKaydedici (?)
+  - CihazSifirlayici
+  - EnerjiHesaplayici
+  - Loglayıcı
+- Exception Sınıfı
+  - BaglantiHatasi (checked (?))
+  - CihazBulunamadi (checked (?))
+  - CihazTakilmasi (unchecked (?))
+  - GecersizDeger (unchecked (?))
+- Singleton Sınıf
+  - CihazYoneticisi
+- Generic Sınıflar
+  - SensorVerisi<T> (?)
+  - SensorKayitDeposu<T extends SensorKaydi> (?)
+  - SensorKaydi implements Comparable<SensorKaydi> (?) 
