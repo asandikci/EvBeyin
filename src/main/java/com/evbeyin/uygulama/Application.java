@@ -4,11 +4,18 @@ import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.cihaz.aydinlatma.Abajur;
+import com.evbeyin.cihaz.aydinlatma.AydinlatmaCihazi;
+import com.evbeyin.cihaz.aydinlatma.TavanLambasi;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
 public class Application {
 
+    private final List<AydinlatmaCihazi> aydinlatmaCihazlari = new ArrayList<>();
     private final String configYolu;
     private boolean calisiyor;
 
@@ -27,15 +34,13 @@ public class Application {
 
         // İşimiz bittiğinde (cikis komutu girildiğinde) scannerın kapatılması sağlanır
         try (Scanner scanner = new Scanner(System.in)) {
-            this.calisiyor = true; // Çalışma durumunu belirtiyoruz
+            this.calisiyor = true;
 
             while (calisiyor) {
                 System.out.print("ev-beyin-> ");
 
                 if (!scanner.hasNextLine()) {
-                    System.out.println(
-                        "Girdi akışı sonlandı, sistem kapatılıyor"
-                    );
+                    System.out.println("Girdi akışı sonlandı, sistem kapatılıyor");
                     break;
                     /* Bu kısımda kullanıcı cikis komutu girmediği zaman
                      * örneğin linux/macos terminalinde ctrl+D veya windows terminalinde ctrl+Z+Enter girilseydi veya intelijdeki durdurma butonuna basılması
@@ -46,30 +51,21 @@ public class Application {
 
                 String girdi = scanner.nextLine().trim();
                 if (girdi.isEmpty()) {
-                    continue; // Girdi boşsa While'ın başına dönülür
+                    continue;
                 }
 
                 try {
-                    komutuCalistir(girdi); // Girdi girildikten sonra doğruluğunu kontrol etmek için try-catch içine alıyoruz
-                } catch (
-                    CihazBulunamadi
-                    | BaglantiHatasi
-                    | CihazTakilmasi
-                    | GecersizDeger e
-                ) {
-                    System.err.println("Sistem Uyarısı " + e.getMessage()); // Özel oluşturduğumuz hatalardan biriyle karşılaşırsak buraya
+                    komutuCalistir(girdi, scanner);
+                } catch (CihazBulunamadi | BaglantiHatasi | CihazTakilmasi | GecersizDeger e) {
+                    System.err.println("Sistem Uyarısı: " + e.getMessage());
                 } catch (Exception e) {
-                    System.err.println(
-                        "Beklenmeyen Hata İşlem tamamlanamadı: " +
-                            e.getMessage()
-                    );
-                    // TODO Başka bir hata durumunda buraya eklenecek
+                    System.err.println("Beklenmeyen Hata - İşlem tamamlanamadı: " + e.getMessage());
                 }
             }
         }
     }
 
-    private void komutuCalistir(String girdi)
+    private void komutuCalistir(String girdi, Scanner scanner)
         throws CihazBulunamadi, BaglantiHatasi, CihazTakilmasi, GecersizDeger
     {
         String komut = girdi.toLowerCase(Locale.ROOT); // Caps Lock açık olması durumuna karşı komutun tüm harflerini küçültüyoruz
@@ -81,6 +77,7 @@ public class Application {
             case "config" -> System.out.println(
                 "Aktif yapılandırma dosyası: " + configYolu
             );
+            case "cihazekle", "--cihazekle" -> cihazEkle(scanner);
             case "cikis", "exit", "quit" -> {
                 System.out.println("Sistem güvenli şekilde kapatılıyor");
                 this.calisiyor = false; // cikis komutundan sonra calisiyor durumunu false yapıp kapatıyoruz
@@ -94,12 +91,14 @@ public class Application {
     }
 
     private void komutlariYazdir() {
+        //TODO: Yeni komut eklendikçe buraya ekleme yap
         System.out.println(
             """
             Kullanılabilir Komutlar:
               durum     Sistemin genel çalışma durumunu gösterir
               config    Yüklü yapılandırma dosyasının yolunu gösterir
               yardim    Bu komut listesini ekrana yazdırır
+              cihazekle Cihaz eklemek için kullanılır
               cikis     Uygulamayı sonlandırır
             """
         );
@@ -111,14 +110,91 @@ public class Application {
          */
     }
 
+    /**
+     * Sistemin durumunu ekrana yazdırır
+     */
     private void durumGoster() {
         System.out.println(
-            """
-                Sistem Durumu
-            Durum        : Çevrimiçi (Aktif)
-            Yapılandırma : %s
-            Bağlı Cihaz  : 0 (Henüz cihaz eklenmedi)
-            """.formatted(configYolu)
+                """
+                    Sistem Durumu
+                Durum        : Çevrimiçi (Aktif)
+                Yapılandırma : %s
+                Bağlı Cihaz  : %d
+                """.formatted(configYolu, aydinlatmaCihazlari.size())
         );
+
+        if (aydinlatmaCihazlari.isEmpty()) {
+            System.out.println("  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n");
+            return;
+        }
+
+        System.out.println("--- Kayıtlı Cihazlar ---");
+        for (int i = 0; i < aydinlatmaCihazlari.size(); i++) {
+            AydinlatmaCihazi cihaz = aydinlatmaCihazlari.get(i);
+            String tur = cihaz.getClass().getSimpleName();
+            String durum = cihaz.acikMi() ? "Açık" : "Kapalı";
+
+            System.out.printf(
+                    "  %d. %s [%s] - Durum: %s, Parlaklık: %%%d%n",
+                    i + 1,
+                    cihaz.getIsim(),
+                    tur,
+                    durum,
+                    cihaz.parlaklikGetir()
+            );
+        }
+        System.out.println();
     }
+    /**
+     * Kullanıcıdan kategori, alt tür ve isim alarak yeni bir cihaz ekler.
+     * Şu an yalnızca aydınlatma kategorisi aktiftir
+     */
+    private void cihazEkle(Scanner scanner) {
+        try {
+            System.out.println("\n--- Yeni Cihaz Ekle ---");
+            System.out.println("1. Aydınlatma");
+            System.out.print("Kategori seçiniz (En baştaki sayıya göre giriş yapınız): ");
+
+            String kategoriSecim = scanner.nextLine().trim();
+
+            switch (kategoriSecim) {
+                case "1" -> aydinlatmaEkle(scanner);
+                default -> throw new GecersizDeger("Geçersiz kategori seçimi: " + kategoriSecim);
+            }
+
+        } catch (GecersizDeger e) {
+            System.out.println("Hata: " + e.getMessage());
+        }
+    }
+
+    private void aydinlatmaEkle(Scanner scanner) throws GecersizDeger {
+        System.out.println("\n--- Aydınlatma Türü ---");
+        System.out.println("1. Abajur");
+        System.out.println("2. Tavan Lambası");
+        System.out.print("Tür seçiniz (1-2): ");
+
+        String turSecim = scanner.nextLine().trim();
+
+        if (!turSecim.equals("1") && !turSecim.equals("2")) {
+            throw new GecersizDeger("Geçersiz aydınlatma türü seçimi: " + turSecim);
+        }
+
+        System.out.print("Cihaz ismi giriniz: ");
+        String isim = scanner.nextLine().trim();
+
+        if (isim.isBlank()) {
+            throw new GecersizDeger("Cihaz ismi boş olamaz.");
+        }
+
+        AydinlatmaCihazi yeniCihaz = switch (turSecim) {
+            case "1" -> new Abajur(isim);
+            case "2" -> new TavanLambasi(isim);
+            default -> throw new GecersizDeger("Geçersiz aydınlatma türü.");
+        };
+
+        aydinlatmaCihazlari.add(yeniCihaz);
+        System.out.println("Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi.");
+    }
+
 }
+
