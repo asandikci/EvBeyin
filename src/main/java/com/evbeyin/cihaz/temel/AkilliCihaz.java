@@ -14,7 +14,8 @@ public abstract class AkilliCihaz implements DurumBildirebilir {
     /**
      * Cihaz ismiyle yeni bir akıllı cihaz oluşturur.
      *
-     * @param isim cihazın adı
+     * @param isim
+     *            cihazın adı
      */
     protected AkilliCihaz(String isim) {
         this.isim = isim;
@@ -33,8 +34,10 @@ public abstract class AkilliCihaz implements DurumBildirebilir {
      * Cihazın durumunu metin olarak döndürür.
      *
      * @return cihazın durum bilgisi
-     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
-     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi
+     *             cihaz donanımsal veya yazılımsal olarak yanıt vermezse
      */
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {

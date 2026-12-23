@@ -42,14 +42,7 @@ public class DisKapiKilidi extends Kilit {
 
     @Override
     public String toString() {
-        return (
-            "DisKapiKilidi{isim='" +
-            getIsim() +
-            "', kilitli=" +
-            kilitliMi() +
-            ", otomatikKilit=" +
-            otomatikKilit +
-            "}"
-        );
+        return ("DisKapiKilidi{isim='" + getIsim() + "', kilitli=" + kilitliMi() + ", otomatikKilit=" + otomatikKilit
+                + "}");
     }
 }

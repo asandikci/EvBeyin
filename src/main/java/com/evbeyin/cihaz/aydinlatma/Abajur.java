@@ -11,7 +11,8 @@ public class Abajur extends AydinlatmaCihazi {
     public static final int GECE_MODU_PARLAKLIK = 15;
 
     /**
-     * @param isim Abajurun ismi üst sınıf olan AydinlatmaCihazinden alınıyor
+     * @param isim
+     *            Abajurun ismi üst sınıf olan AydinlatmaCihazinden alınıyor
      */
     public Abajur(String isim) {
         super(isim);

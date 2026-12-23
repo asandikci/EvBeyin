@@ -12,13 +12,7 @@ public final class Program {
     private final boolean aktif;
 
     /** Program tanımı oluşturur. */
-    public Program(
-        String ID,
-        String ad,
-        String zamanlama,
-        String eylem,
-        boolean aktif
-    ) {
+    public Program(String ID, String ad, String zamanlama, String eylem, boolean aktif) {
         this.ID = zorunlu(ID, "Program ID boş olamaz.");
         this.ad = ad;
         this.zamanlama = zorunlu(zamanlama, "Zamanlama ifadesi boş olamaz.");
@@ -73,23 +67,7 @@ public final class Program {
     /** Programı metin olarak döndürür. */
     @Override
     public String toString() {
-        return (
-            "Program{" +
-            "ID='" +
-            ID +
-            '\'' +
-            ", ad='" +
-            ad +
-            '\'' +
-            ", zamanlama='" +
-            zamanlama +
-            '\'' +
-            ", eylem='" +
-            eylem +
-            '\'' +
-            ", aktif=" +
-            aktif +
-            '}'
-        );
+        return ("Program{" + "ID='" + ID + '\'' + ", ad='" + ad + '\'' + ", zamanlama='" + zamanlama + '\''
+                + ", eylem='" + eylem + '\'' + ", aktif=" + aktif + '}');
     }
 }

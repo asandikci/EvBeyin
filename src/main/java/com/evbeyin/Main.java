@@ -19,9 +19,7 @@ public class Main {
             app.run();
         } catch (GecersizDeger e) {
             System.err.println("Başlatma Hatası " + e.getMessage());
-            System.err.println(
-                "Geçerli parametreleri görmek için '--yardim' kullanın."
-            );
+            System.err.println("Geçerli parametreleri görmek için '--yardim' kullanın.");
         }
     }
 
@@ -48,24 +46,19 @@ public class Main {
                     return null;
                 }
                 case "--cikis", "--exit", "-q" -> {
-                    System.out.println(
-                        "Çıkış argümanı algılandı, uygulama başlatılmadan sonlandırılıyor."
-                    );
+                    System.out.println("Çıkış argümanı algılandı, uygulama başlatılmadan sonlandırılıyor.");
                     return null;
                 }
                 case "--config", "-c" -> {
                     if (i + 1 >= args.length || args[i + 1].startsWith("-")) {
                         throw new GecersizDeger(
-                            "--config parametresinden sonra geçerli bir dosya yolu belirtilmelidir."
-                        );
+                                "--config parametresinden sonra geçerli bir dosya yolu belirtilmelidir.");
                     }
                     String deger = args[++i].trim();
                     configYolunuDogrula(deger);
                     configYolu = deger;
                 }
-                default -> throw new GecersizDeger(
-                    "Bilinmeyen argüman: " + arg
-                );
+                default -> throw new GecersizDeger("Bilinmeyen argüman: " + arg);
             }
         }
         return configYolu;
@@ -78,27 +71,22 @@ public class Main {
 
         // Ayar dosyası olarak şimdilik bu uzantıları kabul ediyoruz
         if (!yol.endsWith(".json") && !yol.endsWith(".cfg")) {
-            // TODO Şu anlık yazı ile belirtiyoruz ilerde belki doğrudan dosya üzerinden tanımlayabiliriz veya bu kısmı kaldırabiliriz
-            throw new GecersizDeger(
-                "Desteklenmeyen dosya uzantısı ('" +
-                    yol +
-                    "'). Sadece .json veya .cfg kullanın."
-            );
+            // TODO Şu anlık yazı ile belirtiyoruz ilerde belki doğrudan dosya üzerinden
+            // tanımlayabiliriz veya bu kısmı kaldırabiliriz
+            throw new GecersizDeger("Desteklenmeyen dosya uzantısı ('" + yol + "'). Sadece .json veya .cfg kullanın.");
         }
     }
 
     private static void printHelp() {
         // TODO Yeni argüman oldukça buraya ekleme olacak
-        System.out.println(
-            """
-            Kullanım: ev-beyin [SEÇENEKLER]
+        System.out.println("""
+                Kullanım: ev-beyin [SEÇENEKLER]
 
-            Seçenekler:
-              --yardim, -y               Bu yardım mesajını gösterir ve çıkar
-              --version, -v            Uygulama sürüm bilgisini gösterir ve çıkar
-              --config, -c <yol>       Yapılandırma dosyasının yolunu belirler (.json veya .cfg)
-              --cikis, --exit, -q      Uygulamayı başlatmadan güvenli çıkış yapar
-            """
-        );
+                Seçenekler:
+                  --yardim, -y               Bu yardım mesajını gösterir ve çıkar
+                  --version, -v            Uygulama sürüm bilgisini gösterir ve çıkar
+                  --config, -c <yol>       Yapılandırma dosyasının yolunu belirler (.json veya .cfg)
+                  --cikis, --exit, -q      Uygulamayı başlatmadan güvenli çıkış yapar
+                """);
     }
 }

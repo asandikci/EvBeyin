@@ -11,14 +11,15 @@ public interface DurumBildirebilir {
      * Cihazın o anki durumunu metin olarak döndürür.
      *
      * @return cihazın durum bilgisi
-     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
-     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi
+     *             cihaz donanımsal veya yazılımsal olarak yanıt vermezse
      */
     String durumBildir() throws BaglantiHatasi, CihazTakilmasi;
 
     /**
-     * Cihazın çevrim içi olup olmadığını döndürür.
-     * Varsayılan olarak çevrim içidir.
+     * Cihazın çevrim içi olup olmadığını döndürür. Varsayılan olarak çevrim içidir.
      *
      * @return cihaz çevrim içiyse true, değilse false
      */

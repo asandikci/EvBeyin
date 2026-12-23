@@ -9,8 +9,9 @@ import com.evbeyin.istisna.GecersizDeger;
 public interface ParlaklikAyarlanabilir {
 
     /*
-     * Cihaz eğer ilk kez açılıyorsa varsayılan parlaklığı 50 yapalım.
-     * Bu sayede cihaz ilk açıldığında 0 gibi kullanıcı deneyimini kötü etkileyen bir durum engellenmiş olur.
+     * Cihaz eğer ilk kez açılıyorsa varsayılan parlaklığı 50 yapalım. Bu sayede
+     * cihaz ilk açıldığında 0 gibi kullanıcı deneyimini kötü etkileyen bir durum
+     * engellenmiş olur.
      */
     int VARSAYILAN_PARLAKLIK = 50;
     int MIN_PARLAKLIK = 0;
@@ -19,9 +20,13 @@ public interface ParlaklikAyarlanabilir {
     /**
      * Cihazın parlaklık seviyesini ayarlar.
      *
-     * @param seviye 0 ile 100 arasında parlaklık değeri
-     * @throws GecersizDeger seviye 0 ile 100 aralığı dışındaysa veya sayı dışı bir değer girişi olmuşsa
-     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @param seviye
+     *            0 ile 100 arasında parlaklık değeri
+     * @throws GecersizDeger
+     *             seviye 0 ile 100 aralığı dışındaysa veya sayı dışı bir değer
+     *             girişi olmuşsa
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
      */
     void parlaklikAyarla(int seviye) throws GecersizDeger, BaglantiHatasi;
 

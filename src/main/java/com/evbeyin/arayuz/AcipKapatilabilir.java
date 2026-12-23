@@ -11,16 +11,20 @@ public interface AcipKapatilabilir {
     /**
      * Cihazı açar.
      *
-     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
-     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi
+     *             cihaz donanımsal veya yazılımsal olarak yanıt vermezse
      */
     void ac() throws BaglantiHatasi, CihazTakilmasi;
 
     /**
      * Cihazı kapatır.
      *
-     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
-     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi
+     *             cihaz donanımsal veya yazılımsal olarak yanıt vermezse
      */
     void kapat() throws BaglantiHatasi, CihazTakilmasi;
 

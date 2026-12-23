@@ -28,14 +28,8 @@ public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
         if (isim == null || isim.isBlank()) {
             throw new GecersizDeger("Kilit ismi boş olamaz.");
         }
-        if (
-            sifre == null ||
-            sifre.isBlank() ||
-            sifre.length() < MIN_SIFRE_UZUNLUGU
-        ) {
-            throw new GecersizDeger(
-                "Şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı."
-            );
+        if (sifre == null || sifre.isBlank() || sifre.length() < MIN_SIFRE_UZUNLUGU) {
+            throw new GecersizDeger("Şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı.");
         }
         this.sifre = sifre;
         this.kilitli = true;
@@ -60,9 +54,7 @@ public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
     }
 
     /** Şifreyle kilidi açar. */
-    public void kilitAc(String sifre)
-        throws GecersizDeger, BaglantiHatasi, CihazTakilmasi
-    {
+    public void kilitAc(String sifre) throws GecersizDeger, BaglantiHatasi, CihazTakilmasi {
         if (sifre == null || !this.sifre.equals(sifre)) {
             throw new GecersizDeger("Şifre hatalı.");
         }
@@ -87,21 +79,12 @@ public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
     }
 
     /** Şifreyi değiştirir. */
-    public void sifreDegistir(
-        String eskiSifre,
-        String yeniSifre
-    ) throws GecersizDeger {
+    public void sifreDegistir(String eskiSifre, String yeniSifre) throws GecersizDeger {
         if (eskiSifre == null || !sifre.equals(eskiSifre)) {
             throw new GecersizDeger("Mevcut şifre hatalı.");
         }
-        if (
-            yeniSifre == null ||
-            yeniSifre.isBlank() ||
-            yeniSifre.length() < MIN_SIFRE_UZUNLUGU
-        ) {
-            throw new GecersizDeger(
-                "Yeni şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı."
-            );
+        if (yeniSifre == null || yeniSifre.isBlank() || yeniSifre.length() < MIN_SIFRE_UZUNLUGU) {
+            throw new GecersizDeger("Yeni şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı.");
         }
         sifre = yeniSifre;
     }

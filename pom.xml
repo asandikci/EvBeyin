@@ -19,6 +19,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <junit.version>6.1.3</junit.version>
+        <spotless.version>3.10.4</spotless.version>
+        <eclipse.formatter.version>4.41</eclipse.formatter.version>
     </properties>
 
     <dependencies>
@@ -48,6 +50,34 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.5.0</version>
+            </plugin>
+
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+
+                <configuration>
+                    <java>
+                        <eclipse>
+                            <version>${eclipse.formatter.version}</version>
+                            <file>${project.basedir}/config/eclipse-java-formatter.xml</file>
+                        </eclipse>
+                        <removeUnusedImports />
+                        <importOrder>
+                            <order>java,javax,org,com</order>
+                        </importOrder>
+                        <lineEndings>UNIX</lineEndings>
+                    </java>
+                </configuration>
+
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
 
         </plugins>
