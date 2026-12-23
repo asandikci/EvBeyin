@@ -14,6 +14,16 @@ Argüman ile çalıştırma
 mvn compile exec:java -Dexec.mainClass="com.evbeyin.Main" -Dexec.args="--yardim"
 ```
 
+Kod formatını kontrol et
+```maven
+mvn spotless:check
+```
+
+Kodu formatla
+```maven
+mvn spotless:apply
+```
+
 ### Yazım Biçimi
 - Yorumlar JavaDoc formatına göre yazılacaktır.
-- Kodlar yazıldıktan sonra IDE'nin varsayılan menüsü üzerinden yazım formatlanacak.
+- Kodlar Eclipse'in Java formatına göre yazılacaktır.

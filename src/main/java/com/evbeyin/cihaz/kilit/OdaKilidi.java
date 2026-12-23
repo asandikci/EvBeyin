@@ -42,14 +42,6 @@ public class OdaKilidi extends Kilit {
 
     @Override
     public String toString() {
-        return (
-            "OdaKilidi{isim='" +
-            getIsim() +
-            "', kilitli=" +
-            kilitliMi() +
-            ", dolu=" +
-            dolu +
-            "}"
-        );
+        return ("OdaKilidi{isim='" + getIsim() + "', kilitli=" + kilitliMi() + ", dolu=" + dolu + "}");
     }
 }
