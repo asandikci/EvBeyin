@@ -11,17 +11,23 @@ import com.evbeyin.cihaz.aydinlatma.TavanLambasi;
 import com.evbeyin.cihaz.kilit.DisKapiKilidi;
 import com.evbeyin.cihaz.kilit.Kilit;
 import com.evbeyin.cihaz.kilit.OdaKilidi;
+import com.evbeyin.cihaz.ses.Hoparlor;
+import com.evbeyin.cihaz.ses.SesSistemi;
+import com.evbeyin.cihaz.ses.Zil;
 import com.evbeyin.cihaz.temel.AkilliCihaz;
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.yardimci.Loglayici;
 
 public class Application {
 
     private final List<AkilliCihaz> cihazlar = new ArrayList<>();
     private final String configYolu;
     private boolean calisiyor;
+    private final Loglayici loglayici = new Loglayici();
+    private final List<SesSistemi> sesCihazlari = new ArrayList<>();
 
     public Application(String configYolu) {
         this.configYolu = configYolu;
@@ -29,6 +35,7 @@ public class Application {
 
     public void run() {
         System.out.println("Ev Beyin Akıllı Ev Yönetim Sistemi başlatılıyor...");
+        loglayici.logla("Sistem başlatıldı.");
         System.out.println("Kullanılan yapılandırma dosyası: " + configYolu);
         System.out.println("Sistem hazır. Komutları görmek için 'yardim', çıkmak için 'cikis' yazın.\n");
 
@@ -64,6 +71,7 @@ public class Application {
                     System.err.println("Sistem Uyarısı: " + e.getMessage());
                 } catch (Exception e) {
                     System.err.println("Beklenmeyen Hata - İşlem tamamlanamadı: " + e.getMessage());
+                    loglayici.logla("Hata: " + e.getMessage());
                 }
             }
         }
@@ -80,6 +88,7 @@ public class Application {
             case "durum", "status" -> durumGoster();
             case "config" -> System.out.println("Aktif yapılandırma dosyası: " + configYolu);
             case "cihazekle", "--cihazekle" -> cihazEkle(scanner);
+            case "loglar", "--loglar" -> loglariGoster();
             case "cikis", "exit", "quit" -> {
                 System.out.println("Sistem güvenli şekilde kapatılıyor");
                 this.calisiyor = false; // cikis komutundan sonra calisiyor durumunu false yapıp kapatıyoruz
@@ -97,6 +106,7 @@ public class Application {
                   config    Yüklü yapılandırma dosyasının yolunu gösterir
                   yardim    Bu komut listesini ekrana yazdırır
                   cihazekle Cihaz eklemek için kullanılır
+                  loglar    Uygulamada gerçekleştirilen olayların kaydını ekrana yazar
                   cikis     Uygulamayı sonlandırır
                 """);
         /*
@@ -147,6 +157,7 @@ public class Application {
             System.out.println("\n--- Yeni Cihaz Ekle ---");
             System.out.println("1. Aydınlatma");
             System.out.println("2. Kilit");
+            System.out.println("3. Ses");
             System.out.print("Kategori seçiniz (En baştaki sayıya göre giriş yapınız): ");
 
             String kategoriSecim = scanner.nextLine().trim();
@@ -154,10 +165,12 @@ public class Application {
             switch (kategoriSecim) {
                 case "1" -> aydinlatmaEkle(scanner);
                 case "2" -> kilitEkle(scanner);
+                case "3" -> sesEkle(scanner);
                 default -> throw new GecersizDeger("Geçersiz kategori seçimi: " + kategoriSecim);
             }
         } catch (GecersizDeger e) {
             System.out.println("Hata: " + e.getMessage());
+            loglayici.logla("Hata: " + e.getMessage());
         }
     }
 
@@ -188,6 +201,7 @@ public class Application {
 
         cihazlar.add(yeniCihaz);
         System.out.println("Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi.");
+        loglayici.logla("Yeni cihaz eklendi: " + yeniCihaz.getIsim());
     }
 
     /**
@@ -225,5 +239,51 @@ public class Application {
 
         cihazlar.add(yeniCihaz);
         System.out.println("Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi.");
+        loglayici.logla("Yeni cihaz eklendi: " + yeniCihaz.getIsim());
+    }
+
+    private void sesEkle(Scanner scanner) throws GecersizDeger {
+        System.out.println("\n--- Ses Cihazı Türü ---");
+        System.out.println("1. Hoparlör");
+        System.out.println("2. Zil");
+        System.out.print("Tür seçiniz (1-2): ");
+
+        String turSecim = scanner.nextLine().trim();
+
+        if (!turSecim.equals("1") && !turSecim.equals("2")) {
+            throw new GecersizDeger("Geçersiz ses cihazı türü seçimi: " + turSecim);
+        }
+
+        System.out.print("Cihaz ismi giriniz: ");
+        String isim = scanner.nextLine().trim();
+
+        if (isim.isBlank()) {
+            throw new GecersizDeger("Cihaz ismi boş olamaz.");
+        }
+
+        SesSistemi yeniCihaz = switch (turSecim) {
+            case "1" -> new Hoparlor(isim);
+            case "2" -> new Zil(isim);
+            default -> throw new GecersizDeger("Geçersiz ses cihazı türü.");
+        };
+
+        cihazlar.add(yeniCihaz);
+        loglayici.logla(
+                "Yeni ses cihazı eklendi: " + yeniCihaz.getIsim() + " [" + yeniCihaz.getClass().getSimpleName() + "]");
+        System.out.println("Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi.");
+    }
+
+    private void loglariGoster() {
+        List<String> loglar = loglayici.sonLoglariOku(20);
+        if (loglar.isEmpty()) {
+            System.out.println("Henüz log kaydı bulunmuyor.");
+            return;
+        }
+
+        System.out.println("\n--- Son Log Kayıtları ---");
+        for (String satir : loglar) {
+            System.out.println(satir);
+        }
+        System.out.println();
     }
 }
