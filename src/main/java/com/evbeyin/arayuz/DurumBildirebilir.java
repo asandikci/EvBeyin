@@ -1,18 +1,14 @@
 package com.evbeyin.arayuz;
 
-/**
- * DurumBildirebilir
- */
-public interface DurumBildirebilir {
-    /**
-     * Cihazın o anki durumunu kısa metin olarak verir
-     */
-    String durumBildir();
+import com.evbeyin.istisna.BaglantiHatasi;
+import com.evbeyin.istisna.CihazTakilmasi;
 
-    /**
-     * Cihazın şu an çevrim içi olup olmadığını verir.
-     * Varsayılan olarak çevrim içi
-     */
+/** Durum bildirebilen cihazlar için arayüz. */
+public interface DurumBildirebilir {
+    /** Cihazın durumunu metin olarak döndürür. */
+    String durumBildir() throws BaglantiHatasi, CihazTakilmasi;
+
+    /** Cihaz çevrim içi mi? */
     default boolean cevrimiciMi() {
         return true;
     }
