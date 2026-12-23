@@ -6,23 +6,53 @@ import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
 import java.util.List;
 
-/** Programlanabilir cihazlar için arayüz. */
+/**
+ * Programlanabilir tüm akıllı ev cihazları için temel arayüz.
+ */
 public interface Programlanabilir {
-    /** Yeni bir program ekler. */
+    /**
+     * Cihaza yeni bir program ekler.
+     *
+     * @param program eklenecek program tanımı
+     * @throws GecersizDeger program bilgileri geçersizse
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     */
     void programEkle(Program program)
         throws GecersizDeger, BaglantiHatasi, CihazTakilmasi;
 
-    /** Kayıtlı programları değiştirilemez liste olarak döndürür. */
+    /**
+     * Cihazdaki kayıtlı programları döndürür.
+     *
+     * @return değiştirilemez program listesi
+     */
     List<Program> programlariAl();
 
-    /** ID'si verilen programı siler. */
+    /**
+     * ID'si verilen programı siler.
+     *
+     * @param ID silinecek programın kimliği
+     * @return program silindiyse true, bulunamadıysa false
+     * @throws GecersizDeger ID geçersizse
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     */
     boolean programSil(String ID)
         throws GecersizDeger, BaglantiHatasi, CihazTakilmasi;
 
-    /** Tüm programları temizler. */
+    /**
+     * Cihazdaki tüm programları temizler.
+     *
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     */
     void tumProgramlariTemizle() throws BaglantiHatasi, CihazTakilmasi;
 
-    /** Aktif program sayısını döndürür. */
+    /**
+     * Aktif programların sayısını döndürür.
+     *
+     * @return aktif program sayısı
+     */
     default int aktifProgramSayisi() {
         int sayac = 0;
         for (Program p : programlariAl()) {

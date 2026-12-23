@@ -1,6 +1,7 @@
 package com.evbeyin.cihaz.kilit;
 
-import com.evbeyin.arayuz.DurumBildirebilir;
+import com.evbeyin.arayuz.AcipKapatilabilir;
+import com.evbeyin.cihaz.temel.AkilliCihaz;
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
@@ -8,12 +9,11 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm kilit cihazları için ortak temel sınıf.
  */
-public abstract class Kilit implements DurumBildirebilir {
+public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
 
     protected static final String VARSAYILAN_SIFRE = "1234";
     private static final int MIN_SIFRE_UZUNLUGU = 4;
 
-    private final String isim;
     private String sifre;
     private boolean kilitli;
 
@@ -24,6 +24,7 @@ public abstract class Kilit implements DurumBildirebilir {
 
     /** İsim ve şifreyle kilit oluşturur. */
     protected Kilit(String isim, String sifre) throws GecersizDeger {
+        super(isim);
         if (isim == null || isim.isBlank()) {
             throw new GecersizDeger("Kilit ismi boş olamaz.");
         }
@@ -36,7 +37,6 @@ public abstract class Kilit implements DurumBildirebilir {
                 "Şifre en az " + MIN_SIFRE_UZUNLUGU + " karakter olmalı."
             );
         }
-        this.isim = isim;
         this.sifre = sifre;
         this.kilitli = true;
     }
@@ -48,11 +48,13 @@ public abstract class Kilit implements DurumBildirebilir {
     protected abstract void kilitDurumuDegisti(boolean kilitli);
 
     /** Kilidi açar. */
+    @Override
     public void ac() throws BaglantiHatasi, CihazTakilmasi {
         kilitAcInternal();
     }
 
     /** Kilidi kilitler. */
+    @Override
     public void kapat() throws BaglantiHatasi, CihazTakilmasi {
         kilitle();
     }
@@ -105,6 +107,7 @@ public abstract class Kilit implements DurumBildirebilir {
     }
 
     /** Kilit açık mı? */
+    @Override
     public boolean acikMi() {
         return !kilitli;
     }
@@ -114,18 +117,14 @@ public abstract class Kilit implements DurumBildirebilir {
         return kilitli;
     }
 
-    /** Kilit ismini döndürür. */
-    public String getIsim() {
-        return isim;
-    }
-
+    /** Kilit durumunu metin olarak döndürür. */
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
-        return isim + ": " + (kilitli ? "kilitli" : "açık");
+        return getIsim() + ": " + (kilitli ? "kilitli" : "açık");
     }
 
     @Override
     public String toString() {
-        return "Kilit{isim='" + isim + "', kilitli=" + kilitli + "}";
+        return "Kilit{isim='" + getIsim() + "', kilitli=" + kilitli + "}";
     }
 }

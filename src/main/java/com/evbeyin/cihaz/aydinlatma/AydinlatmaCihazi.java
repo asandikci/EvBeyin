@@ -2,6 +2,7 @@ package com.evbeyin.cihaz.aydinlatma;
 
 import com.evbeyin.arayuz.AcipKapatilabilir;
 import com.evbeyin.arayuz.ParlaklikAyarlanabilir;
+import com.evbeyin.cihaz.temel.AkilliCihaz;
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
@@ -9,9 +10,11 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm aydınlatma cihazları için ortak temel sınıf
  */
-public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAyarlanabilir {
+public abstract class AydinlatmaCihazi
+    extends AkilliCihaz
+    implements AcipKapatilabilir, ParlaklikAyarlanabilir
+{
 
-    private final String isim;
     private boolean acik;
     private int parlaklik;
     private int sonParlaklik;
@@ -22,19 +25,10 @@ public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAy
      * @param isim dışardan gelen isim tanımlanıyor
      */
     public AydinlatmaCihazi(String isim) {
-        this.isim = isim;
+        super(isim);
         this.acik = false;
         this.parlaklik = MIN_PARLAKLIK;
         this.sonParlaklik = VARSAYILAN_PARLAKLIK;
-    }
-
-    /**
-     * İsim değişkenini görmek için bir metod
-     *
-     * @return isim değerini döndürür
-     */
-    public String getIsim() {
-        return isim;
     }
 
     /**
@@ -48,7 +42,7 @@ public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAy
         if (!acik) {
             acik = true;
             parlaklik = sonParlaklik;
-            System.out.println(isim + " açıldı. Parlaklık: %" + parlaklik);
+            System.out.println(getIsim() + " açıldı. Parlaklık: %" + parlaklik);
         }
     }
 
@@ -63,7 +57,7 @@ public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAy
         if (acik) {
             acik = false;
             parlaklik = MIN_PARLAKLIK;
-            System.out.println(isim + " kapatıldı.");
+            System.out.println(getIsim() + " kapatıldı.");
         }
     }
 
@@ -83,10 +77,17 @@ public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAy
      * @throws BaglantiHatasi Cihazla iletişim kurulamaması durumunda
      */
     @Override
-    public void parlaklikAyarla(int seviye) throws GecersizDeger, BaglantiHatasi {
+    public void parlaklikAyarla(int seviye)
+        throws GecersizDeger, BaglantiHatasi
+    {
         if (seviye < MIN_PARLAKLIK || seviye > MAX_PARLAKLIK) {
             throw new GecersizDeger(
-                    "Parlaklık " + MIN_PARLAKLIK + " ile " + MAX_PARLAKLIK + " arasında olmalıdır. Girilen: " + seviye
+                "Parlaklık " +
+                    MIN_PARLAKLIK +
+                    " ile " +
+                    MAX_PARLAKLIK +
+                    " arasında olmalıdır. Girilen: " +
+                    seviye
             );
         }
 
@@ -94,13 +95,35 @@ public abstract class AydinlatmaCihazi implements AcipKapatilabilir, ParlaklikAy
         if (seviye == MIN_PARLAKLIK) {
             acik = false;
             parlaklik = MIN_PARLAKLIK;
-            System.out.println(isim + " parlaklık 0 yapıldığı için kapatıldı.");
+            System.out.println(
+                getIsim() + " parlaklık 0 yapıldığı için kapatıldı."
+            );
         } else {
             acik = true;
             parlaklik = seviye;
             sonParlaklik = seviye;
-            System.out.println(isim + " parlaklığı %" + parlaklik + " olarak ayarlandı.");
+            System.out.println(
+                getIsim() + " parlaklığı %" + parlaklik + " olarak ayarlandı."
+            );
         }
+    }
+
+    /**
+     * Cihazın durumunu metin olarak döndürür.
+     *
+     * @return cihazın açık/kapalı durumu ve parlaklık bilgisi
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     */
+    @Override
+    public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
+        return (
+            getIsim() +
+            ": " +
+            (acik ? "açık" : "kapalı") +
+            ", parlaklık: %" +
+            parlaklik
+        );
     }
 
     /**

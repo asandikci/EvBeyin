@@ -3,12 +3,25 @@ package com.evbeyin.arayuz;
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazTakilmasi;
 
-/** Durum bildirebilen cihazlar için arayüz. */
+/**
+ * Durumunu bildirebilen tüm akıllı ev cihazları için temel arayüz.
+ */
 public interface DurumBildirebilir {
-    /** Cihazın durumunu metin olarak döndürür. */
+    /**
+     * Cihazın o anki durumunu metin olarak döndürür.
+     *
+     * @return cihazın durum bilgisi
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz donanımsal veya yazılımsal olarak yanıt vermezse
+     */
     String durumBildir() throws BaglantiHatasi, CihazTakilmasi;
 
-    /** Cihaz çevrim içi mi? */
+    /**
+     * Cihazın çevrim içi olup olmadığını döndürür.
+     * Varsayılan olarak çevrim içidir.
+     *
+     * @return cihaz çevrim içiyse true, değilse false
+     */
     default boolean cevrimiciMi() {
         return true;
     }

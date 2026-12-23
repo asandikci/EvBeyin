@@ -1,13 +1,16 @@
 package com.evbeyin.uygulama;
 
+import com.evbeyin.cihaz.aydinlatma.Abajur;
+import com.evbeyin.cihaz.aydinlatma.AydinlatmaCihazi;
+import com.evbeyin.cihaz.aydinlatma.TavanLambasi;
+import com.evbeyin.cihaz.kilit.DisKapiKilidi;
+import com.evbeyin.cihaz.kilit.Kilit;
+import com.evbeyin.cihaz.kilit.OdaKilidi;
+import com.evbeyin.cihaz.temel.AkilliCihaz;
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
-import com.evbeyin.cihaz.aydinlatma.Abajur;
-import com.evbeyin.cihaz.aydinlatma.AydinlatmaCihazi;
-import com.evbeyin.cihaz.aydinlatma.TavanLambasi;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -15,7 +18,7 @@ import java.util.Scanner;
 
 public class Application {
 
-    private final List<AydinlatmaCihazi> aydinlatmaCihazlari = new ArrayList<>();
+    private final List<AkilliCihaz> cihazlar = new ArrayList<>();
     private final String configYolu;
     private boolean calisiyor;
 
@@ -40,7 +43,9 @@ public class Application {
                 System.out.print("ev-beyin-> ");
 
                 if (!scanner.hasNextLine()) {
-                    System.out.println("Girdi akışı sonlandı, sistem kapatılıyor");
+                    System.out.println(
+                        "Girdi akışı sonlandı, sistem kapatılıyor"
+                    );
                     break;
                     /* Bu kısımda kullanıcı cikis komutu girmediği zaman
                      * örneğin linux/macos terminalinde ctrl+D veya windows terminalinde ctrl+Z+Enter girilseydi veya intelijdeki durdurma butonuna basılması
@@ -56,10 +61,18 @@ public class Application {
 
                 try {
                     komutuCalistir(girdi, scanner);
-                } catch (CihazBulunamadi | BaglantiHatasi | CihazTakilmasi | GecersizDeger e) {
+                } catch (
+                    CihazBulunamadi
+                    | BaglantiHatasi
+                    | CihazTakilmasi
+                    | GecersizDeger e
+                ) {
                     System.err.println("Sistem Uyarısı: " + e.getMessage());
                 } catch (Exception e) {
-                    System.err.println("Beklenmeyen Hata - İşlem tamamlanamadı: " + e.getMessage());
+                    System.err.println(
+                        "Beklenmeyen Hata - İşlem tamamlanamadı: " +
+                            e.getMessage()
+                    );
                 }
             }
         }
@@ -112,56 +125,64 @@ public class Application {
 
     /**
      * Sistemin durumunu ekrana yazdırır
+     *
+     * @throws BaglantiHatasi cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi cihaz yanıt vermezse
      */
-    private void durumGoster() {
+    private void durumGoster() throws BaglantiHatasi, CihazTakilmasi {
         System.out.println(
-                """
-                    Sistem Durumu
-                Durum        : Çevrimiçi (Aktif)
-                Yapılandırma : %s
-                Bağlı Cihaz  : %d
-                """.formatted(configYolu, aydinlatmaCihazlari.size())
+            """
+                Sistem Durumu
+            Durum        : Çevrimiçi (Aktif)
+            Yapılandırma : %s
+            Bağlı Cihaz  : %d
+            """.formatted(configYolu, cihazlar.size())
         );
 
-        if (aydinlatmaCihazlari.isEmpty()) {
-            System.out.println("  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n");
+        if (cihazlar.isEmpty()) {
+            System.out.println(
+                "  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n"
+            );
             return;
         }
 
         System.out.println("--- Kayıtlı Cihazlar ---");
-        for (int i = 0; i < aydinlatmaCihazlari.size(); i++) {
-            AydinlatmaCihazi cihaz = aydinlatmaCihazlari.get(i);
+        for (int i = 0; i < cihazlar.size(); i++) {
+            AkilliCihaz cihaz = cihazlar.get(i);
             String tur = cihaz.getClass().getSimpleName();
-            String durum = cihaz.acikMi() ? "Açık" : "Kapalı";
 
             System.out.printf(
-                    "  %d. %s [%s] - Durum: %s, Parlaklık: %%%d%n",
-                    i + 1,
-                    cihaz.getIsim(),
-                    tur,
-                    durum,
-                    cihaz.parlaklikGetir()
+                "  %d. [%s] - %s%n",
+                i + 1,
+                tur,
+                cihaz.durumBildir()
             );
         }
         System.out.println();
     }
+
     /**
      * Kullanıcıdan kategori, alt tür ve isim alarak yeni bir cihaz ekler.
-     * Şu an yalnızca aydınlatma kategorisi aktiftir
+     * Şu an aydınlatma ve kilit kategorileri aktiftir
      */
     private void cihazEkle(Scanner scanner) {
         try {
             System.out.println("\n--- Yeni Cihaz Ekle ---");
             System.out.println("1. Aydınlatma");
-            System.out.print("Kategori seçiniz (En baştaki sayıya göre giriş yapınız): ");
+            System.out.println("2. Kilit");
+            System.out.print(
+                "Kategori seçiniz (En baştaki sayıya göre giriş yapınız): "
+            );
 
             String kategoriSecim = scanner.nextLine().trim();
 
             switch (kategoriSecim) {
                 case "1" -> aydinlatmaEkle(scanner);
-                default -> throw new GecersizDeger("Geçersiz kategori seçimi: " + kategoriSecim);
+                case "2" -> kilitEkle(scanner);
+                default -> throw new GecersizDeger(
+                    "Geçersiz kategori seçimi: " + kategoriSecim
+                );
             }
-
         } catch (GecersizDeger e) {
             System.out.println("Hata: " + e.getMessage());
         }
@@ -176,7 +197,9 @@ public class Application {
         String turSecim = scanner.nextLine().trim();
 
         if (!turSecim.equals("1") && !turSecim.equals("2")) {
-            throw new GecersizDeger("Geçersiz aydınlatma türü seçimi: " + turSecim);
+            throw new GecersizDeger(
+                "Geçersiz aydınlatma türü seçimi: " + turSecim
+            );
         }
 
         System.out.print("Cihaz ismi giriniz: ");
@@ -192,9 +215,46 @@ public class Application {
             default -> throw new GecersizDeger("Geçersiz aydınlatma türü.");
         };
 
-        aydinlatmaCihazlari.add(yeniCihaz);
-        System.out.println("Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi.");
+        cihazlar.add(yeniCihaz);
+        System.out.println(
+            "Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi."
+        );
     }
 
-}
+    /**
+     * Kullanıcıdan kilit türü ve isim alarak yeni bir kilit ekler.
+     *
+     * @param scanner kullanıcı girdisini okumak için kullanılan scanner
+     * @throws GecersizDeger seçim veya isim geçersizse
+     */
+    private void kilitEkle(Scanner scanner) throws GecersizDeger {
+        System.out.println("\n--- Kilit Türü ---");
+        System.out.println("1. Dış Kapı Kilidi");
+        System.out.println("2. Oda Kilidi");
+        System.out.print("Tür seçiniz (1-2): ");
 
+        String turSecim = scanner.nextLine().trim();
+
+        if (!turSecim.equals("1") && !turSecim.equals("2")) {
+            throw new GecersizDeger("Geçersiz kilit türü seçimi: " + turSecim);
+        }
+
+        System.out.print("Cihaz ismi giriniz: ");
+        String isim = scanner.nextLine().trim();
+
+        if (isim.isBlank()) {
+            throw new GecersizDeger("Cihaz ismi boş olamaz.");
+        }
+
+        Kilit yeniCihaz = switch (turSecim) {
+            case "1" -> new DisKapiKilidi(isim);
+            case "2" -> new OdaKilidi(isim);
+            default -> throw new GecersizDeger("Geçersiz kilit türü.");
+        };
+
+        cihazlar.add(yeniCihaz);
+        System.out.println(
+            "Başarılı: '" + yeniCihaz.getIsim() + "' sisteme eklendi."
+        );
+    }
+}
