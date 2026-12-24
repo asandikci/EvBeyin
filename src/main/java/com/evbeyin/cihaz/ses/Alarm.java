@@ -2,23 +2,30 @@ package com.evbeyin.cihaz.ses;
 
 import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.yardimci.Loglayici;
 
 /**
- * Güvenlik ve acil durumlar için akıllı alarm sistemi
+ * Sensörler tetiklendiğinde çalışan alarm sınıfı
  */
 public class Alarm extends SesSistemi {
 
     public static final int ALARM_SES_SEVIYESI = 100;
     private boolean aktif;
+    private Loglayici loglayici;
 
     /**
      *
      * @param isim
-     *            Hoparlorün ismi üst sınıf olan SesSisteminden alınıyor
+     *            Alarmın ismi üst sınıf olan SesSisteminden alınıyor
      */
     public Alarm(String isim) {
         super(isim);
         this.aktif = false;
+        this.loglayici = null;
+    }
+
+    public void loglayiciBagla(Loglayici loglayici) {
+        this.loglayici = loglayici;
     }
 
     /**
@@ -34,18 +41,26 @@ public class Alarm extends SesSistemi {
     public void tetikle(String sebep) throws GecersizDeger, BaglantiHatasi {
         this.aktif = true;
         sesAyarla(ALARM_SES_SEVIYESI);
-        System.out.println("ALARM [" + getIsim() + "]: " + sebep);
+        String mesaj = "ALARM [" + getIsim() + "]: " + sebep;
+        System.out.println(mesaj);
+        if (loglayici != null) {
+            loglayici.logla(mesaj);
+        }
     }
 
     /**
      * Alarmın durdurulması için bir metod
-     * 
+     *
      * @throws BaglantiHatasi
      */
     public void sustur() throws BaglantiHatasi {
         this.aktif = false;
         sessizeAl();
-        System.out.println(getIsim() + " alarmı susturuldu.");
+        String mesaj = getIsim() + " alarmı susturuldu.";
+        System.out.println(mesaj);
+        if (loglayici != null) {
+            loglayici.logla(mesaj);
+        }
     }
 
     /**
