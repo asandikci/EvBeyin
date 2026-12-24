@@ -54,6 +54,7 @@ public class Application {
 
         // İşimiz bittiğinde (cikis komutu girildiğinde) scannerın kapatılması sağlanır
         try (Scanner scanner = new Scanner(System.in)) {
+            kullaniciKayitBaslat(scanner);
             this.calisiyor = true;
 
             while (calisiyor) {
@@ -90,6 +91,24 @@ public class Application {
         }
     }
 
+    private String aktifKullanici;
+
+    private void kullaniciKayitBaslat(Scanner scanner) {
+        System.out.println("=== Ev Beyin Akıllı Ev Yönetim Sistemi ===");
+        System.out.print("Adınız: ");
+        String isim = scanner.nextLine().trim();
+        if (isim.isBlank()) {
+            isim = "Misafir";
+        }
+
+        System.out.print("Rolünüz (1: Ev Sahibi, 2: Misafir): ");
+        String rolSecim = scanner.nextLine().trim();
+        String rol = rolSecim.equals("1") ? "Ev Sahibi" : "Misafir";
+
+        this.aktifKullanici = isim + " (" + rol + ")";
+        loglayici.logla("Kullanıcı oturumu başlatıldı: " + aktifKullanici);
+        System.out.println("Hoş geldiniz, " + aktifKullanici + "!\n");
+    }
     private void komutuCalistir(String girdi, Scanner scanner)
             throws CihazBulunamadi, BaglantiHatasi, CihazTakilmasi, GecersizDeger {
         String komut = girdi.toLowerCase(Locale.ROOT); // Caps Lock açık olması durumuna karşı komutun tüm harflerini
