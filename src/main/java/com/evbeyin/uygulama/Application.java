@@ -109,6 +109,7 @@ public class Application {
         loglayici.logla("Kullanıcı oturumu başlatıldı: " + aktifKullanici);
         System.out.println("Hoş geldiniz, " + aktifKullanici + "!\n");
     }
+
     private void komutuCalistir(String girdi, Scanner scanner)
             throws CihazBulunamadi, BaglantiHatasi, CihazTakilmasi, GecersizDeger {
         String komut = girdi.toLowerCase(Locale.ROOT); // Caps Lock açık olması durumuna karşı komutun tüm harflerini
