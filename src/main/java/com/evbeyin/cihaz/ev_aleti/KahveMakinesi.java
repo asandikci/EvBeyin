@@ -49,6 +49,21 @@ public class KahveMakinesi extends EvAleti implements Programlanabilir {
         return kahveTuru;
     }
 
+    /**
+     * Kayıtlı kahve türünü sessizce yükler.
+     *
+     * @param kahveTuru
+     *            kahve türü
+     * @throws GecersizDeger
+     *             tür boşsa
+     */
+    public void durumYukle(String kahveTuru) throws GecersizDeger {
+        if (kahveTuru == null || kahveTuru.isBlank()) {
+            throw new GecersizDeger("Kayıtlı kahve türü boş olamaz.");
+        }
+        this.kahveTuru = kahveTuru;
+    }
+
     @Override
     public void programEkle(Program program) throws GecersizDeger, BaglantiHatasi, CihazTakilmasi {
         if (program == null) {

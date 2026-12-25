@@ -86,6 +86,53 @@ public class Televizyon extends Ekran implements SesAyarlanabilir {
         return kanal;
     }
 
+    /**
+     * Son kullanılan ses seviyesini döndürür.
+     *
+     * @return son ses seviyesi
+     */
+    public int sonSesSeviyesiGetir() {
+        return sonSesSeviyesi;
+    }
+
+    /**
+     * Kayıtlı televizyon durumunu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param sonParlaklik
+     *            son parlaklık değeri
+     * @param bagli
+     *            ağ bağlantısı durumu
+     * @param sesSeviyesi
+     *            güncel ses seviyesi
+     * @param sonSesSeviyesi
+     *            son ses seviyesi
+     * @param sessizde
+     *            sessizde olma durumu
+     * @param kanal
+     *            aktif kanal numarası
+     * @throws GecersizDeger
+     *             kayıtlı değerlerden biri geçersizse
+     */
+    public void durumYukle(boolean acik, int sonParlaklik, boolean bagli, int sesSeviyesi, int sonSesSeviyesi,
+            boolean sessizde, int kanal) throws GecersizDeger {
+        super.durumYukle(acik, sonParlaklik, bagli);
+        if (sesSeviyesi < MIN_SES || sesSeviyesi > MAX_SES) {
+            throw new GecersizDeger("Kayıtlı güncel ses seviyesi geçersiz: " + sesSeviyesi);
+        }
+        if (sonSesSeviyesi < MIN_SES || sonSesSeviyesi > MAX_SES) {
+            throw new GecersizDeger("Kayıtlı son ses seviyesi geçersiz: " + sonSesSeviyesi);
+        }
+        if (kanal < 1) {
+            throw new GecersizDeger("Kayıtlı kanal numarası geçersiz: " + kanal);
+        }
+        this.sonSesSeviyesi = sonSesSeviyesi == MIN_SES ? VARSAYILAN_SES : sonSesSeviyesi;
+        this.sessizde = sessizde;
+        this.sesSeviyesi = sessizde ? MIN_SES : sesSeviyesi;
+        this.kanal = kanal;
+    }
+
     @Override
     protected void ozelKomutGonder(String komut) throws GecersizDeger, BaglantiHatasi {
         if (komut.startsWith("ses ")) {

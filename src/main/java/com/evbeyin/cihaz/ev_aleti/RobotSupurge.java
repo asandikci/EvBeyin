@@ -55,6 +55,25 @@ public class RobotSupurge extends EvAleti {
         return temizlikYapiyor;
     }
 
+    /**
+     * Kayıtlı şarj ve temizlik durumunu sessizce yükler.
+     *
+     * @param sarjSeviyesi
+     *            şarj seviyesi
+     * @param temizlikYapiyor
+     *            temizlik yapma durumu
+     * @throws GecersizDeger
+     *             şarj seviyesi aralık dışındaysa
+     */
+    public void durumYukle(int sarjSeviyesi, boolean temizlikYapiyor) throws GecersizDeger {
+        if (sarjSeviyesi < MIN_SARJ || sarjSeviyesi > MAX_SARJ) {
+            throw new GecersizDeger(
+                    "Şarj seviyesi " + MIN_SARJ + " ile " + MAX_SARJ + " arasında olmalıdır. Girilen: " + sarjSeviyesi);
+        }
+        this.sarjSeviyesi = sarjSeviyesi;
+        this.temizlikYapiyor = temizlikYapiyor;
+    }
+
     @Override
     protected void ozelKomutGonder(String komut) throws GecersizDeger, BaglantiHatasi {
         switch (komut) {

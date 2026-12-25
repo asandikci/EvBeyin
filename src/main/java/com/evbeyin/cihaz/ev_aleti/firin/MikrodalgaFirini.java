@@ -35,12 +35,29 @@ public class MikrodalgaFirini extends Firin {
      *             güç seviyesi aralık dışındaysa
      */
     public void gucAyarla(int guc) throws GecersizDeger {
+        gucDogrula(guc);
+        this.guc = guc;
+        System.out.println(getIsim() + " gücü " + guc + " olarak ayarlandı.");
+    }
+
+    /**
+     * Kayıtlı güç seviyesini sessizce yükler.
+     *
+     * @param guc
+     *            güç seviyesi
+     * @throws GecersizDeger
+     *             güç seviyesi aralık dışındaysa
+     */
+    public void durumYukle(int guc) throws GecersizDeger {
+        gucDogrula(guc);
+        this.guc = guc;
+    }
+
+    private void gucDogrula(int guc) throws GecersizDeger {
         if (guc < MIN_GUC || guc > MAX_GUC) {
             throw new GecersizDeger(
                     "Güç seviyesi " + MIN_GUC + " ile " + MAX_GUC + " arasında olmalıdır. Girilen: " + guc);
         }
-        this.guc = guc;
-        System.out.println(getIsim() + " gücü " + guc + " olarak ayarlandı.");
     }
 
     /** Mevcut güç seviyesini döndürür. */

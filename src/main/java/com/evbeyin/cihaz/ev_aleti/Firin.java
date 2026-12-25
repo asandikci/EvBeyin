@@ -34,12 +34,29 @@ public class Firin extends EvAleti implements SicaklikAyarlanabilir, Programlana
 
     @Override
     public void sicaklikAyarla(double derece) throws GecersizDeger, BaglantiHatasi {
+        sicaklikDogrula(derece);
+        this.sicaklik = derece;
+        System.out.println(getIsim() + " sıcaklığı " + sicaklik + " °C olarak ayarlandı.");
+    }
+
+    /**
+     * Kayıtlı sıcaklık değerini sessizce yükler.
+     *
+     * @param derece
+     *            sıcaklık değeri
+     * @throws GecersizDeger
+     *             sıcaklık aralık dışındaysa
+     */
+    public void durumYukle(double derece) throws GecersizDeger {
+        sicaklikDogrula(derece);
+        this.sicaklik = derece;
+    }
+
+    private void sicaklikDogrula(double derece) throws GecersizDeger {
         if (Double.isNaN(derece) || derece < MIN_SICAKLIK || derece > MAX_SICAKLIK) {
             throw new GecersizDeger(
                     "Sıcaklık " + MIN_SICAKLIK + " ile " + MAX_SICAKLIK + " arasında olmalıdır. Girilen: " + derece);
         }
-        this.sicaklik = derece;
-        System.out.println(getIsim() + " sıcaklığı " + sicaklik + " °C olarak ayarlandı.");
     }
 
     @Override

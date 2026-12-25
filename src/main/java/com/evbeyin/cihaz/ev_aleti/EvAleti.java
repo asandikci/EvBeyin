@@ -61,14 +61,19 @@ public abstract class EvAleti extends AkilliCihaz implements AcipKapatilabilir, 
         return bagliMi();
     }
 
+    @Override
+    public void baglantiDurumuAyarla(boolean bagli) {
+        this.bagli = bagli;
+    }
+
     /** Ağ bağlantısını keser. */
     public void baglantiKes() {
-        this.bagli = false;
+        baglantiDurumuAyarla(false);
     }
 
     /** Ağ bağlantısını kurar. */
     public void baglantiKur() {
-        this.bagli = true;
+        baglantiDurumuAyarla(true);
     }
 
     @Override
@@ -110,5 +115,18 @@ public abstract class EvAleti extends AkilliCihaz implements AcipKapatilabilir, 
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
         return getIsim() + ": " + (acik ? "açık" : "kapalı");
+    }
+
+    /**
+     * Kayıtlı ev aleti durumunu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param bagli
+     *            ağ bağlantısı durumu
+     */
+    public void durumYukle(boolean acik, boolean bagli) {
+        this.acik = acik;
+        this.bagli = bagli;
     }
 }

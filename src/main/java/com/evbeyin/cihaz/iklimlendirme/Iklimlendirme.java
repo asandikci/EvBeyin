@@ -61,14 +61,19 @@ public abstract class Iklimlendirme extends AkilliCihaz implements AcipKapatilab
         return bagliMi();
     }
 
+    @Override
+    public void baglantiDurumuAyarla(boolean bagli) {
+        this.bagli = bagli;
+    }
+
     /** Ağ bağlantısını keser. */
     public void baglantiKes() {
-        this.bagli = false;
+        baglantiDurumuAyarla(false);
     }
 
     /** Ağ bağlantısını kurar. */
     public void baglantiKur() {
-        this.bagli = true;
+        baglantiDurumuAyarla(true);
     }
 
     @Override
@@ -110,5 +115,18 @@ public abstract class Iklimlendirme extends AkilliCihaz implements AcipKapatilab
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
         return getIsim() + ": " + (acik ? "açık" : "kapalı");
+    }
+
+    /**
+     * Kayıtlı iklimlendirme durumunu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param bagli
+     *            ağ bağlantısı durumu
+     */
+    public void durumYukle(boolean acik, boolean bagli) {
+        this.acik = acik;
+        this.bagli = bagli;
     }
 }

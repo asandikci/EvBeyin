@@ -1,5 +1,7 @@
 package com.evbeyin.cihaz.sensor;
 
+import java.time.LocalDateTime;
+
 import com.evbeyin.cihaz.ses.Alarm;
 import com.evbeyin.cihaz.temel.AkilliCihaz;
 import com.evbeyin.istisna.BaglantiHatasi;
@@ -13,6 +15,7 @@ public abstract class Sensor extends AkilliCihaz {
 
     private Alarm bagliAlarm;
     private boolean aktif;
+    private final SensorKaydi kaydi = new SensorKaydi();
 
     /**
      * Yeni bir sensör tanımlanırken kullanılacak olan constractor metod
@@ -49,6 +52,43 @@ public abstract class Sensor extends AkilliCihaz {
 
     public void alarmBagla(Alarm alarm) {
         this.bagliAlarm = alarm;
+    }
+
+    /** Sensörün olay kaydını döndürür. */
+    public SensorKaydi kaydiAl() {
+        return kaydi;
+    }
+
+    /**
+     * Sensöre ait yeni bir olay kaydı ekler.
+     *
+     * @param aciklama
+     *            olay açıklaması
+     * @param tetiklendi
+     *            tetiklenme durumu
+     */
+    public void kayitEkle(String aciklama, boolean tetiklendi) {
+        kaydi.ekle(new SensorVerisi(aciklama, tetiklendi, LocalDateTime.now()));
+    }
+
+    /**
+     * Hazır bir sensör verisini kayda ekler.
+     *
+     * @param veri
+     *            eklenecek veri
+     */
+    public void kayitEkle(SensorVerisi veri) {
+        kaydi.ekle(veri);
+    }
+
+    /**
+     * Kayıtlı aktiflik durumunu sessizce yükler.
+     *
+     * @param aktif
+     *            aktif olma durumu
+     */
+    public void aktiflikYukle(boolean aktif) {
+        this.aktif = aktif;
     }
 
     /**

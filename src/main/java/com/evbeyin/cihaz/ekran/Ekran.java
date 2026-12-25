@@ -95,14 +95,19 @@ public abstract class Ekran extends AkilliCihaz
         return bagliMi();
     }
 
+    @Override
+    public void baglantiDurumuAyarla(boolean bagli) {
+        this.bagli = bagli;
+    }
+
     /** Ağ bağlantısını keser. */
     public void baglantiKes() {
-        this.bagli = false;
+        baglantiDurumuAyarla(false);
     }
 
     /** Ağ bağlantısını kurar. */
     public void baglantiKur() {
-        this.bagli = true;
+        baglantiDurumuAyarla(true);
     }
 
     @Override
@@ -149,5 +154,36 @@ public abstract class Ekran extends AkilliCihaz
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
         return getIsim() + ": " + (acik ? "açık" : "kapalı") + ", parlaklık: %" + parlaklik;
+    }
+
+    /**
+     * Son kullanılan parlaklık seviyesini döndürür.
+     *
+     * @return son parlaklık değeri
+     */
+    public int sonParlaklikGetir() {
+        return sonParlaklik;
+    }
+
+    /**
+     * Kayıtlı ekran durumunu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param sonParlaklik
+     *            son parlaklık değeri
+     * @param bagli
+     *            ağ bağlantısı durumu
+     * @throws GecersizDeger
+     *             parlaklık aralık dışındaysa
+     */
+    public void durumYukle(boolean acik, int sonParlaklik, boolean bagli) throws GecersizDeger {
+        if (sonParlaklik < MIN_PARLAKLIK || sonParlaklik > MAX_PARLAKLIK) {
+            throw new GecersizDeger("Kayıtlı parlaklık geçersiz: " + sonParlaklik);
+        }
+        this.sonParlaklik = sonParlaklik == MIN_PARLAKLIK ? VARSAYILAN_PARLAKLIK : sonParlaklik;
+        this.acik = acik && this.sonParlaklik > MIN_PARLAKLIK;
+        this.parlaklik = this.acik ? this.sonParlaklik : MIN_PARLAKLIK;
+        this.bagli = bagli;
     }
 }

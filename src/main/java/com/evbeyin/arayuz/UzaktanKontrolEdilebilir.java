@@ -27,4 +27,12 @@ public interface UzaktanKontrolEdilebilir {
      *             komut boşsa veya cihaz tarafından desteklenmiyorsa
      */
     void uzaktanKomutGonder(String komut) throws BaglantiHatasi, GecersizDeger;
+
+    /**
+     * Cihazın ağ bağlantı durumunu ayarlar.
+     *
+     * @param bagli
+     *            bağlı olma durumu
+     */
+    void baglantiDurumuAyarla(boolean bagli);
 }

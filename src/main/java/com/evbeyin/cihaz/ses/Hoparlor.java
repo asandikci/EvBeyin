@@ -51,4 +51,14 @@ public class Hoparlor extends SesSistemi {
     public String getCalanIcerik() {
         return calanIcerik;
     }
+
+    /**
+     * Kayıtlı çalan içerik bilgisini sessizce yükler.
+     *
+     * @param calanIcerik
+     *            çalan içerik
+     */
+    public void durumYukle(String calanIcerik) {
+        this.calanIcerik = calanIcerik == null || calanIcerik.isBlank() ? null : calanIcerik;
+    }
 }

@@ -100,6 +100,30 @@ public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
         return kilitli;
     }
 
+    /**
+     * Kilit şifresini döndürür.
+     *
+     * @return kayıtlı şifre
+     */
+    public String sifreGetir() {
+        return sifre;
+    }
+
+    /**
+     * Kayıtlı kilit durumunu sessizce yükler.
+     *
+     * @param kilitli
+     *            kilitli olma durumu
+     */
+    public void durumYukle(boolean kilitli) {
+        this.kilitli = kilitli;
+    }
+
+    /** Şifreyi varsayılan değere döndürür. */
+    public void sifreSifirla() {
+        this.sifre = VARSAYILAN_SIFRE;
+    }
+
     /** Kilit durumunu metin olarak döndürür. */
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {

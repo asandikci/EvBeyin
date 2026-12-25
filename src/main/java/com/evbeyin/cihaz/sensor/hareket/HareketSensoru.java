@@ -49,6 +49,19 @@ public class HareketSensoru extends Sensor implements HareketAlgilayabilir {
         return sonHareketZamani;
     }
 
+    /**
+     * Kayıtlı hareket durumunu alarmı tetiklemeden yükler.
+     *
+     * @param hareketVar
+     *            hareket algılanma durumu
+     * @param sonHareketZamani
+     *            son hareket zamanı
+     */
+    public void durumYukle(boolean hareketVar, LocalDateTime sonHareketZamani) {
+        this.hareketVar = hareketVar;
+        this.sonHareketZamani = sonHareketZamani;
+    }
+
     @Override
     public boolean tetiklendiMi() {
         return aktifMi() && hareketVar;

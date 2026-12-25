@@ -126,4 +126,32 @@ public abstract class AydinlatmaCihazi extends AkilliCihaz implements AcipKapati
     public int parlaklikGetir() {
         return parlaklik;
     }
+
+    /**
+     * Son kullanılan parlaklık seviyesini döndürür.
+     *
+     * @return son parlaklık değeri
+     */
+    public int sonParlaklikGetir() {
+        return sonParlaklik;
+    }
+
+    /**
+     * Kayıtlı durumu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param sonParlaklik
+     *            son parlaklık değeri
+     * @throws GecersizDeger
+     *             parlaklık aralık dışındaysa
+     */
+    public void durumYukle(boolean acik, int sonParlaklik) throws GecersizDeger {
+        if (sonParlaklik < MIN_PARLAKLIK || sonParlaklik > MAX_PARLAKLIK) {
+            throw new GecersizDeger("Kayıtlı parlaklık geçersiz: " + sonParlaklik);
+        }
+        this.sonParlaklik = sonParlaklik == MIN_PARLAKLIK ? VARSAYILAN_PARLAKLIK : sonParlaklik;
+        this.acik = acik && this.sonParlaklik > MIN_PARLAKLIK;
+        this.parlaklik = this.acik ? this.sonParlaklik : MIN_PARLAKLIK;
+    }
 }

@@ -34,11 +34,28 @@ public class Vantilator extends Iklimlendirme {
      *             hız aralık dışındaysa
      */
     public void hizAyarla(int hiz) throws GecersizDeger {
+        hizDogrula(hiz);
+        this.hiz = hiz;
+        System.out.println(getIsim() + " hızı " + hiz + " olarak ayarlandı.");
+    }
+
+    /**
+     * Kayıtlı hız seviyesini sessizce yükler.
+     *
+     * @param hiz
+     *            hız seviyesi
+     * @throws GecersizDeger
+     *             hız aralık dışındaysa
+     */
+    public void durumYukle(int hiz) throws GecersizDeger {
+        hizDogrula(hiz);
+        this.hiz = hiz;
+    }
+
+    private void hizDogrula(int hiz) throws GecersizDeger {
         if (hiz < MIN_HIZ || hiz > MAX_HIZ) {
             throw new GecersizDeger("Hız " + MIN_HIZ + " ile " + MAX_HIZ + " arasında olmalıdır. Girilen: " + hiz);
         }
-        this.hiz = hiz;
-        System.out.println(getIsim() + " hızı " + hiz + " olarak ayarlandı.");
     }
 
     /** Mevcut hız seviyesini döndürür. */
