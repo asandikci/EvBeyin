@@ -1,5 +1,6 @@
 package com.evbeyin.yonetici;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -50,6 +51,9 @@ import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.veritabani.Veritabani;
+import com.evbeyin.yardimci.CihazSifirlayici;
+import com.evbeyin.yardimci.EnerjiHesaplayici;
 import com.evbeyin.yardimci.Loglayici;
 
 /**
@@ -61,6 +65,7 @@ public class CihazYoneticisi {
     private final List<AkilliCihaz> cihazlar = new ArrayList<>();
     private final Loglayici loglayici;
     private final Alarm sistemAlarmi;
+    private final Veritabani veritabani;
 
     /**
      * Yöneticiyi oluşturur ve merkezi alarmı hazırlar.
@@ -69,9 +74,23 @@ public class CihazYoneticisi {
      *            olay kayıtlarını yazan yardımcı
      */
     public CihazYoneticisi(Loglayici loglayici) {
+        this(loglayici, null);
+    }
+
+    /**
+     * Yöneticiyi oluşturur, merkezi alarmı hazırlar ve kayıtlı cihazları yükler.
+     *
+     * @param loglayici
+     *            olay kayıtlarını yazan yardımcı
+     * @param veritabani
+     *            cihazların saklandığı veritabanı; null olabilir
+     */
+    public CihazYoneticisi(Loglayici loglayici, Veritabani veritabani) {
         this.loglayici = loglayici;
+        this.veritabani = veritabani;
         this.sistemAlarmi = new Alarm("Merkez Alarm");
         this.sistemAlarmi.loglayiciBagla(loglayici);
+        veritabaniYukle();
     }
 
     /**
@@ -90,12 +109,18 @@ public class CihazYoneticisi {
         if (isim == null || isim.isBlank()) {
             throw new GecersizDeger("Cihaz ismi boş olamaz.");
         }
+        for (AkilliCihaz mevcut : cihazlar) {
+            if (mevcut.getIsim().equalsIgnoreCase(isim)) {
+                throw new GecersizDeger("Bu isimde bir cihaz zaten var: " + isim);
+            }
+        }
         if (cihaz instanceof Sensor sensor) {
             sensor.alarmBagla(sistemAlarmi);
         }
         cihazlar.add(cihaz);
         loglayici.logla("Yeni cihaz eklendi: " + isim + " [" + cihaz.getClass().getSimpleName() + "]");
         System.out.println("Başarılı: '" + isim + "' sisteme eklendi.");
+        kaydet();
     }
 
     /**
@@ -114,6 +139,7 @@ public class CihazYoneticisi {
         }
         cihazlar.remove(indeks);
         loglayici.logla("Cihaz silindi: " + silinen.getIsim() + " [" + silinen.getClass().getSimpleName() + "]");
+        kaydet();
         return silinen;
     }
 
@@ -236,6 +262,78 @@ public class CihazYoneticisi {
     }
 
     /**
+     * Kullanıcıdan cihaz seçimi alarak cihaz durumlarını sıfırlar.
+     *
+     * @param scanner
+     *            kullanıcı girdilerini okuyan tarayıcı
+     * @throws GecersizDeger
+     *             seçim geçersizse
+     * @throws CihazBulunamadi
+     *             seçilen cihaz bulunamazsa
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     * @throws CihazTakilmasi
+     *             cihaz yanıt vermezse
+     */
+    public void cihazSifirla(Scanner scanner) throws GecersizDeger, CihazBulunamadi, BaglantiHatasi, CihazTakilmasi {
+        if (cihazlar.isEmpty()) {
+            System.out.println("Sıfırlanacak cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
+            return;
+        }
+
+        System.out.println("\n--- Sıfırlanacak Cihazı Seçin ---");
+        for (int i = 0; i < cihazlar.size(); i++) {
+            AkilliCihaz cihaz = cihazlar.get(i);
+            System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
+        }
+
+        int secim = sayiOku(scanner, "Sıfırlanacak cihaz numarası (tümü için 0, iptal için -1): ",
+                "Lütfen geçerli bir sayı girin.");
+        if (secim == -1) {
+            System.out.println("Sıfırlama işlemi iptal edildi.");
+            return;
+        }
+        if (secim == 0) {
+            int adet = CihazSifirlayici.tumunuSifirla(cihazlar);
+            loglayici.logla("Tüm cihazlar sıfırlandı (" + adet + ").");
+            System.out.println("Başarılı: " + adet + " cihaz sıfırlandı.");
+            kaydet();
+            return;
+        }
+
+        AkilliCihaz hedef = cihazBul(secim - 1);
+        CihazSifirlayici.sifirla(hedef);
+        loglayici.logla("Cihaz sıfırlandı: " + hedef.getIsim());
+        System.out.println("Başarılı: '" + hedef.getIsim() + "' sıfırlandı.");
+        kaydet();
+    }
+
+    /**
+     * Kayıtlı cihazların tahmini enerji tüketimini yazdırır.
+     *
+     * @throws GecersizDeger
+     *             cihaz verisi geçersizse
+     */
+    public void enerjiRaporu() throws GecersizDeger {
+        if (cihazlar.isEmpty()) {
+            System.out.println("Enerji raporu için cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
+            return;
+        }
+
+        System.out.println("\n--- Tahmini Enerji Tüketimi ---");
+        double saatlikToplam = 0.0;
+        for (int i = 0; i < cihazlar.size(); i++) {
+            AkilliCihaz cihaz = cihazlar.get(i);
+            double guc = EnerjiHesaplayici.anlikGucWatt(cihaz);
+            double saatlik = EnerjiHesaplayici.saatlikTuketimKwh(cihaz);
+            saatlikToplam += saatlik;
+            System.out.printf("%d. %s [%s]: %.1f W, %.3f kWh/saat%n", i + 1, cihaz.getIsim(),
+                    cihaz.getClass().getSimpleName(), guc, saatlik);
+        }
+        System.out.printf("Toplam: %.3f kWh/saat, %.3f kWh/gün%n%n", saatlikToplam, saatlikToplam * 24);
+    }
+
+    /**
      * Cihaz seçtirip özelliklerinin değiştirilmesini sağlar.
      *
      * @param scanner
@@ -266,19 +364,23 @@ public class CihazYoneticisi {
         System.out.println("\nSeçilen: " + secilen.getIsim() + " | " + secilen.durumBildir());
         System.out.println("--- İşlemler ---");
 
-        if (secilen instanceof Kilit kilit) {
-            kilitIslemleri(kilit, scanner);
-            return;
-        }
+        try {
+            if (secilen instanceof Kilit kilit) {
+                kilitIslemleri(kilit, scanner);
+                return;
+            }
 
-        acKapatIsle(secilen, scanner);
-        parlaklikIsle(secilen, scanner);
-        sesIsle(secilen, scanner);
-        sicaklikIsle(secilen, scanner);
-        programIsle(secilen, scanner);
-        uzaktanKomutIsle(secilen, scanner);
-        cihazaOzelIslemler(secilen, scanner);
-        sensorIslemleri(secilen, scanner);
+            acKapatIsle(secilen, scanner);
+            parlaklikIsle(secilen, scanner);
+            sesIsle(secilen, scanner);
+            sicaklikIsle(secilen, scanner);
+            programIsle(secilen, scanner);
+            uzaktanKomutIsle(secilen, scanner);
+            cihazaOzelIslemler(secilen, scanner);
+            sensorIslemleri(secilen, scanner);
+        } finally {
+            kaydet();
+        }
     }
 
     /**
@@ -715,6 +817,15 @@ public class CihazYoneticisi {
         if (!(secilen instanceof UzaktanKontrolEdilebilir uzaktan)) {
             return;
         }
+        System.out.print("Bağlantı durumu (1: Bağla, 2: Kes, atlamak için Enter): ");
+        String baglantiSecimi = scanner.nextLine().trim();
+        if (baglantiSecimi.equals("1")) {
+            uzaktan.baglantiDurumuAyarla(true);
+            loglayici.logla(secilen.getIsim() + " bağlantısı kuruldu.");
+        } else if (baglantiSecimi.equals("2")) {
+            uzaktan.baglantiDurumuAyarla(false);
+            loglayici.logla(secilen.getIsim() + " bağlantısı kesildi.");
+        }
         System.out.print("Uzaktan komut (atlamak için Enter): ");
         String komut = scanner.nextLine().trim();
         if (komut.isEmpty()) {
@@ -812,48 +923,114 @@ public class CihazYoneticisi {
      *            kullanıcı girdilerini okuyan tarayıcı
      */
     private void sensorIslemleri(AkilliCihaz secilen, Scanner scanner) {
-        if (secilen instanceof AciklikSensoru aciklik) {
+        if (!(secilen instanceof Sensor sensor)) {
+            return;
+        }
+
+        System.out.print("Sensör aktif mi? (e/h, atlamak için Enter): ");
+        String aktifCevabi = scanner.nextLine().trim();
+        if (aktifCevabi.equalsIgnoreCase("e")) {
+            sensor.aktifEt();
+            loglayici.logla(sensor.getIsim() + " aktif edildi.");
+        } else if (aktifCevabi.equalsIgnoreCase("h")) {
+            sensor.devreDisiBirak();
+            loglayici.logla(sensor.getIsim() + " devre dışı bırakıldı.");
+        }
+
+        if (sensor instanceof AciklikSensoru aciklik) {
             System.out.print(
                     "Sensör açık (tetiklenmiş) olarak işaretlensin mi? (e/h) (susturma işlemi için 'h' basın): ");
             String cevap = scanner.nextLine().trim();
             if (cevap.equalsIgnoreCase("e")) {
                 aciklik.durumGuncelle(true);
+                aciklik.kayitEkle("Açıklık algılandı.", true);
                 loglayici.logla(aciklik.getIsim() + " açıklık simülasyonu tetiklendi.");
             } else if (cevap.equalsIgnoreCase("h")) {
                 aciklik.durumGuncelle(false);
                 aciklik.alarmiSustur();
+                aciklik.kayitEkle("Normal duruma döndü.", false);
                 loglayici.logla(aciklik.getIsim() + " normal duruma döndü ve alarm susturuldu.");
             }
-        } else if (secilen instanceof DumanSensoru duman) {
+        } else if (sensor instanceof DumanSensoru duman) {
             System.out.print("Duman simülasyonu tetiklensin mi? (e/h) (susturma işlemi için 'h' basın): ");
             String cevap = scanner.nextLine().trim();
             if (cevap.equalsIgnoreCase("e")) {
                 duman.dumanDurumuGuncelle(true);
+                duman.kayitEkle("Duman algılandı.", true);
                 loglayici.logla(duman.getIsim() + " duman simülasyonu tetiklendi.");
             } else if (cevap.equalsIgnoreCase("h")) {
                 duman.dumanDurumuGuncelle(false);
                 duman.alarmiSustur();
+                duman.kayitEkle("Duman normale döndü.", false);
+                loglayici.logla(duman.getIsim() + " normal duruma döndü ve alarm susturuldu.");
             }
-        } else if (secilen instanceof HareketSensoru hareket) {
+        } else if (sensor instanceof HareketSensoru hareket) {
             System.out.print("Hareket simülasyonu tetiklensin mi? (e/h) (susturma işlemi için 'h' basın): ");
             String cevap = scanner.nextLine().trim();
             if (cevap.equalsIgnoreCase("e")) {
                 hareket.hareketDurumuGuncelle(true);
+                hareket.kayitEkle("Hareket algılandı.", true);
                 loglayici.logla(hareket.getIsim() + " hareket simülasyonu tetiklendi.");
             } else if (cevap.equalsIgnoreCase("h")) {
                 hareket.hareketDurumuGuncelle(false);
                 hareket.alarmiSustur();
+                hareket.kayitEkle("Hareket normale döndü.", false);
+                loglayici.logla(hareket.getIsim() + " normal duruma döndü ve alarm susturuldu.");
             }
-        } else if (secilen instanceof SuBaskiniSensoru su) {
+        } else if (sensor instanceof SuBaskiniSensoru su) {
             System.out.print("Su baskını simülasyonu tetiklensin mi? (e/h) (susturma işlemi için 'h' basın): ");
             String cevap = scanner.nextLine().trim();
             if (cevap.equalsIgnoreCase("e")) {
                 su.suDurumuGuncelle(true);
+                su.kayitEkle("Su baskını algılandı.", true);
                 loglayici.logla(su.getIsim() + " su baskını simülasyonu tetiklendi.");
             } else if (cevap.equalsIgnoreCase("h")) {
                 su.suDurumuGuncelle(false);
                 su.alarmiSustur();
+                su.kayitEkle("Su baskını normale döndü.", false);
+                loglayici.logla(su.getIsim() + " normal duruma döndü ve alarm susturuldu.");
             }
+        }
+    }
+
+    /**
+     * Veritabanı varsa kayıtlı cihazları yükler; hata durumunda uyarı verir.
+     */
+    private void veritabaniYukle() {
+        if (veritabani == null) {
+            return;
+        }
+        try {
+            List<AkilliCihaz> yuklenenler = veritabani.cihazlariYukle();
+            for (AkilliCihaz cihaz : yuklenenler) {
+                if (cihaz instanceof Sensor sensor) {
+                    sensor.alarmBagla(sistemAlarmi);
+                }
+                cihazlar.add(cihaz);
+            }
+            if (!yuklenenler.isEmpty()) {
+                loglayici.logla("Veritabanından " + yuklenenler.size() + " cihaz yüklendi.");
+            }
+        } catch (GecersizDeger e) {
+            Path yedek = veritabani.bozukDosyayiYedekle();
+            String yedekBilgisi = yedek == null ? "" : " Bozuk dosya yedeklendi: " + yedek;
+            System.err.println("Veritabanı okunamadı: " + e.getMessage() + yedekBilgisi);
+            loglayici.logla("Veritabanı okuma hatası: " + e.getMessage() + yedekBilgisi);
+        }
+    }
+
+    /**
+     * Cihaz listesini veritabanına kaydeder; hata durumunda uyarı verir.
+     */
+    private void kaydet() {
+        if (veritabani == null) {
+            return;
+        }
+        try {
+            veritabani.cihazlariKaydet(cihazlar);
+        } catch (GecersizDeger e) {
+            System.err.println("Veritabanı kaydedilemedi: " + e.getMessage());
+            loglayici.logla("Veritabanı kaydetme hatası: " + e.getMessage());
         }
     }
 

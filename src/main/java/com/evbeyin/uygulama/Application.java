@@ -9,6 +9,7 @@ import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.Loglayici;
 import com.evbeyin.yonetici.CihazYoneticisi;
 
@@ -20,9 +21,10 @@ public class Application {
     private final CihazYoneticisi cihazYoneticisi;
     private String aktifKullanici;
 
-    public Application(String configYolu) {
+    public Application(String configYolu) throws GecersizDeger {
         this.configYolu = configYolu;
-        this.cihazYoneticisi = new CihazYoneticisi(loglayici);
+        Veritabani veritabani = Veritabani.olustur(configYolu);
+        this.cihazYoneticisi = new CihazYoneticisi(loglayici, veritabani);
     }
 
     /**
@@ -31,7 +33,7 @@ public class Application {
     public void run() {
         System.out.println("Ev Beyin Akıllı Ev Yönetim Sistemi başlatılıyor...");
         loglayici.logla("Sistem başlatıldı.");
-        System.out.println("Kullanılan yapılandırma dosyası: " + configYolu);
+        System.out.println("Kullanılan veritabanı dosyası: " + configYolu);
         System.out.println("Sistem hazır. Komutları görmek için 'yardim', çıkmak için 'cikis' yazın.\n");
 
         try (Scanner scanner = new Scanner(System.in)) {
@@ -110,10 +112,12 @@ public class Application {
         switch (komut) {
             case "yardim", "help" -> komutlariYazdir();
             case "durum", "status" -> durumGoster();
-            case "config" -> System.out.println("Aktif yapılandırma dosyası: " + configYolu);
+            case "config" -> System.out.println("Aktif veritabanı dosyası: " + configYolu);
             case "cihazekle", "--cihazekle" -> cihazYoneticisi.cihazEkle(scanner);
             case "cihazsil", "--cihazsil" -> cihazYoneticisi.cihazSil(scanner);
             case "cihazkontrol", "--cihazkontrol" -> cihazYoneticisi.cihazKontrol(scanner);
+            case "cihazsifirla", "--cihazsifirla" -> cihazYoneticisi.cihazSifirla(scanner);
+            case "enerji", "--enerji" -> cihazYoneticisi.enerjiRaporu();
             case "loglar", "--loglar" -> loglariGoster();
             case "cikis", "exit", "quit" -> {
                 System.out.println("Sistem güvenli şekilde kapatılıyor");
@@ -131,11 +135,13 @@ public class Application {
         System.out.println("""
                 Kullanılabilir Komutlar:
                   durum        Sistemin genel çalışma durumunu gösterir
-                  config       Yüklü yapılandırma dosyasının yolunu gösterir
+                  config       Aktif veritabanı dosyasının yolunu gösterir
                   yardim       Bu komut listesini ekrana yazdırır
                   cihazekle    Cihaz eklemek için kullanılır
                   cihazsil     Eklenen cihazları silmek için kullanılır
                   cihazkontrol Mevcut cihazların özelliklerini değiştirmek için kullanılır
+                  cihazsifirla Cihazları başlangıç durumuna sıfırlar
+                  enerji       Tahmini cihaz enerji tüketimini gösterir
                   loglar       Uygulamada gerçekleştirilen olayların kaydını ekrana yazar
                   cikis        Uygulamayı sonlandırır
                 """);
@@ -154,7 +160,7 @@ public class Application {
         System.out.println("""
                     Sistem Durumu
                 Durum        : Çevrimiçi (Aktif)
-                Yapılandırma : %s
+                Veritabanı   : %s
                 Bağlı Cihaz  : %d
                 """.formatted(configYolu, cihazlar.size()));
 
