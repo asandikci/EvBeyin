@@ -10,9 +10,9 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Bağımlılık olmadan küçük JSON yazma ve okuma işlemlerini yürütür.
  */
-final class JsonYardimci {
+public final class JsonYardimci {
 
-    private JsonYardimci() {
+    public JsonYardimci() {
     }
 
     /**
@@ -24,7 +24,7 @@ final class JsonYardimci {
      * @throws GecersizDeger
      *             desteklenmeyen değer türü varsa
      */
-    static String yaz(Object deger) throws GecersizDeger {
+    public static String yaz(Object deger) throws GecersizDeger {
         StringBuilder yazici = new StringBuilder();
         yaz(deger, yazici, 0);
         yazici.append('\n');
@@ -140,7 +140,7 @@ final class JsonYardimci {
      * @throws GecersizDeger
      *             JSON geçersizse
      */
-    static Object oku(String icerik) throws GecersizDeger {
+    public static Object oku(String icerik) throws GecersizDeger {
         Okuyucu okuyucu = new Okuyucu(icerik);
         okuyucu.boslukAtla();
         Object deger = okuyucu.degerOku();

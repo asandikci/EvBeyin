@@ -9,6 +9,7 @@ import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.kullanici.KullaniciYoneticisi;
 import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.Loglayici;
 import com.evbeyin.yonetici.CihazYoneticisi;
@@ -19,12 +20,13 @@ public class Application {
     private boolean calisiyor;
     private final Loglayici loglayici = new Loglayici();
     private final CihazYoneticisi cihazYoneticisi;
-    private String aktifKullanici;
+    private final KullaniciYoneticisi kullaniciYoneticisi;
 
     public Application(String configYolu) throws GecersizDeger {
         this.configYolu = configYolu;
         Veritabani veritabani = Veritabani.olustur(configYolu);
         this.cihazYoneticisi = new CihazYoneticisi(loglayici, veritabani);
+        this.kullaniciYoneticisi = new KullaniciYoneticisi(loglayici);
     }
 
     /**
@@ -37,7 +39,7 @@ public class Application {
         System.out.println("Sistem hazır. Komutları görmek için 'yardim', çıkmak için 'cikis' yazın.\n");
 
         try (Scanner scanner = new Scanner(System.in)) {
-            kullaniciKayitBaslat(scanner);
+            kullaniciYoneticisi.oturumBaslat(scanner);
             this.calisiyor = true;
 
             while (calisiyor) {
@@ -64,29 +66,6 @@ public class Application {
                 }
             }
         }
-    }
-
-    /**
-     * Kullanıcı adı ve rolünü alarak oturum başlatır.
-     *
-     * @param scanner
-     *            kullanıcı girdilerini okuyan tarayıcı
-     */
-    private void kullaniciKayitBaslat(Scanner scanner) {
-        System.out.println("=== Ev Beyin Akıllı Ev Yönetim Sistemi ===");
-        System.out.print("Adınız: ");
-        String isim = scanner.nextLine().trim();
-        if (isim.isBlank()) {
-            isim = "Misafir";
-        }
-
-        System.out.print("Rolünüz (1: Ev Sahibi, 2: Misafir): ");
-        String rolSecim = scanner.nextLine().trim();
-        String rol = rolSecim.equals("1") ? "Ev Sahibi" : "Misafir";
-
-        this.aktifKullanici = isim + " (" + rol + ")";
-        loglayici.logla("Kullanıcı oturumu başlatıldı: " + aktifKullanici);
-        System.out.println("Hoş geldiniz, " + aktifKullanici + "!\n");
     }
 
     /**
@@ -159,10 +138,11 @@ public class Application {
         List<AkilliCihaz> cihazlar = cihazYoneticisi.cihazlariAl();
         System.out.println("""
                     Sistem Durumu
-                Durum        : Çevrimiçi (Aktif)
-                Veritabanı   : %s
-                Bağlı Cihaz  : %d
-                """.formatted(configYolu, cihazlar.size()));
+                Durum           : Çevrimiçi (Aktif)
+                Veritabanı      : %s
+                Aktif Kullanıcı : %s
+                Bağlı Cihaz     : %d
+                """.formatted(configYolu, kullaniciYoneticisi.getAktifKullaniciMetni(), cihazlar.size()));
 
         if (cihazlar.isEmpty()) {
             System.out.println("  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n");
