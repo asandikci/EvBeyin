@@ -7,7 +7,7 @@ import com.evbeyin.istisna.CihazTakilmasi;
 /**
  * Tüm akıllı ev cihazları için ortak temel sınıf.
  */
-public abstract class AkilliCihaz implements DurumBildirebilir {
+public abstract class AkilliCihaz implements DurumBildirebilir, Comparable<AkilliCihaz> {
 
     private final String isim;
 
@@ -47,5 +47,16 @@ public abstract class AkilliCihaz implements DurumBildirebilir {
     @Override
     public String toString() {
         return getClass().getSimpleName() + "{isim='" + isim + "'}";
+    }
+
+    /**
+     * Cihazları isimlerine göre alfabetik olarak karşılaştırır
+     */
+    @Override
+    public int compareTo(AkilliCihaz diger) {
+        if (diger == null) {
+            return 1;
+        }
+        return this.isim.compareToIgnoreCase(diger.isim);
     }
 }

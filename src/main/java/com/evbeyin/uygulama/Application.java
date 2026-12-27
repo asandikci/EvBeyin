@@ -5,13 +5,13 @@ import java.util.Locale;
 import java.util.Scanner;
 
 import com.evbeyin.cihaz.temel.AkilliCihaz;
-import com.evbeyin.istisna.BaglantiHatasi;
-import com.evbeyin.istisna.CihazBulunamadi;
-import com.evbeyin.istisna.CihazTakilmasi;
-import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.istisna.*;
+import com.evbeyin.kullanici.KullaniciYoneticisi;
 import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.Loglayici;
 import com.evbeyin.yonetici.CihazYoneticisi;
+import com.evbeyin.gorev.EnerjiRaporuGorevi;
+import com.evbeyin.gorev.OtomatikKayitThread;
 
 public class Application {
 
@@ -19,25 +19,28 @@ public class Application {
     private boolean calisiyor;
     private final Loglayici loglayici = new Loglayici();
     private final CihazYoneticisi cihazYoneticisi;
-    private String aktifKullanici;
+    private final KullaniciYoneticisi kullaniciYoneticisi;
 
     public Application(String configYolu) throws GecersizDeger {
         this.configYolu = configYolu;
         Veritabani veritabani = Veritabani.olustur(configYolu);
         this.cihazYoneticisi = new CihazYoneticisi(loglayici, veritabani);
+        this.kullaniciYoneticisi = new KullaniciYoneticisi(loglayici);
     }
 
     /**
      * Uygulama döngüsünü başlatır; girdi akışı kapanırsa güvenli şekilde sonlanır.
      */
     public void run() {
+        OtomatikKayitThread otomatikKayit = new OtomatikKayitThread(cihazYoneticisi, loglayici);
+        otomatikKayit.start();
         System.out.println("Ev Beyin Akıllı Ev Yönetim Sistemi başlatılıyor...");
         loglayici.logla("Sistem başlatıldı.");
         System.out.println("Kullanılan veritabanı dosyası: " + configYolu);
         System.out.println("Sistem hazır. Komutları görmek için 'yardim', çıkmak için 'cikis' yazın.\n");
 
         try (Scanner scanner = new Scanner(System.in)) {
-            kullaniciKayitBaslat(scanner);
+            kullaniciYoneticisi.oturumBaslat(scanner);
             this.calisiyor = true;
 
             while (calisiyor) {
@@ -55,7 +58,7 @@ public class Application {
 
                 try {
                     komutuCalistir(girdi, scanner);
-                } catch (CihazBulunamadi | BaglantiHatasi | CihazTakilmasi | GecersizDeger e) {
+                } catch (CihazBulunamadi | BaglantiHatasi | CihazTakilmasi | GecersizDeger | YetkisizIslemHatasi e) {
                     System.err.println("Sistem Uyarısı: " + e.getMessage());
                     loglayici.logla("Uyarı: " + e.getMessage());
                 } catch (Exception e) {
@@ -63,30 +66,14 @@ public class Application {
                     loglayici.logla("Hata: " + e.getMessage());
                 }
             }
+        }finally {
+            otomatikKayit.durdur();
+            try {
+                otomatikKayit.join(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         }
-    }
-
-    /**
-     * Kullanıcı adı ve rolünü alarak oturum başlatır.
-     *
-     * @param scanner
-     *            kullanıcı girdilerini okuyan tarayıcı
-     */
-    private void kullaniciKayitBaslat(Scanner scanner) {
-        System.out.println("=== Ev Beyin Akıllı Ev Yönetim Sistemi ===");
-        System.out.print("Adınız: ");
-        String isim = scanner.nextLine().trim();
-        if (isim.isBlank()) {
-            isim = "Misafir";
-        }
-
-        System.out.print("Rolünüz (1: Ev Sahibi, 2: Misafir): ");
-        String rolSecim = scanner.nextLine().trim();
-        String rol = rolSecim.equals("1") ? "Ev Sahibi" : "Misafir";
-
-        this.aktifKullanici = isim + " (" + rol + ")";
-        loglayici.logla("Kullanıcı oturumu başlatıldı: " + aktifKullanici);
-        System.out.println("Hoş geldiniz, " + aktifKullanici + "!\n");
     }
 
     /**
@@ -113,11 +100,22 @@ public class Application {
             case "yardim", "help" -> komutlariYazdir();
             case "durum", "status" -> durumGoster();
             case "config" -> System.out.println("Aktif veritabanı dosyası: " + configYolu);
-            case "cihazekle", "--cihazekle" -> cihazYoneticisi.cihazEkle(scanner);
-            case "cihazsil", "--cihazsil" -> cihazYoneticisi.cihazSil(scanner);
+            case "cihazekle", "--cihazekle" -> {
+                evSahibiYetkisiKontrolEt();
+                cihazYoneticisi.cihazEkle(scanner);
+            }
+            case "cihazsil", "--cihazsil" -> {
+                evSahibiYetkisiKontrolEt();
+                cihazYoneticisi.cihazSil(scanner);
+            }
             case "cihazkontrol", "--cihazkontrol" -> cihazYoneticisi.cihazKontrol(scanner);
-            case "cihazsifirla", "--cihazsifirla" -> cihazYoneticisi.cihazSifirla(scanner);
+            case "cihazsifirla", "--cihazsifirla" -> {
+                evSahibiYetkisiKontrolEt();
+                cihazYoneticisi.cihazSifirla(scanner);
+            }
             case "enerji", "--enerji" -> cihazYoneticisi.enerjiRaporu();
+            case "rapor", "--rapor" -> enerjiRaporuDosyayaYaz();
+            case "sirala", "--sirala" -> cihazYoneticisi.cihazlariSirala(scanner);
             case "loglar", "--loglar" -> loglariGoster();
             case "cikis", "exit", "quit" -> {
                 System.out.println("Sistem güvenli şekilde kapatılıyor");
@@ -142,13 +140,15 @@ public class Application {
                   cihazkontrol Mevcut cihazların özelliklerini değiştirmek için kullanılır
                   cihazsifirla Cihazları başlangıç durumuna sıfırlar
                   enerji       Tahmini cihaz enerji tüketimini gösterir
+                  rapor        Enerji tüketim raporunu arka planda dosyaya yazar
+                  sirala       Cihazları isim,enerji tüketimi ve türüne göre sıralar
                   loglar       Uygulamada gerçekleştirilen olayların kaydını ekrana yazar
                   cikis        Uygulamayı sonlandırır
                 """);
     }
 
     /**
-     * Sistemin durumunu ve kayıtlı cihazları ekrana yazdırır.
+     * Sistemin durumunu ve kayıtlı cihazları ekrana yazdırır
      *
      * @throws BaglantiHatasi
      *             cihazla iletişim kurulamazsa
@@ -159,10 +159,11 @@ public class Application {
         List<AkilliCihaz> cihazlar = cihazYoneticisi.cihazlariAl();
         System.out.println("""
                     Sistem Durumu
-                Durum        : Çevrimiçi (Aktif)
-                Veritabanı   : %s
-                Bağlı Cihaz  : %d
-                """.formatted(configYolu, cihazlar.size()));
+                Durum           : Çevrimiçi (Aktif)
+                Veritabanı      : %s
+                Aktif Kullanıcı : %s
+                Bağlı Cihaz     : %d
+                """.formatted(configYolu, kullaniciYoneticisi.getAktifKullaniciMetni(), cihazlar.size()));
 
         if (cihazlar.isEmpty()) {
             System.out.println("  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n");
@@ -180,7 +181,7 @@ public class Application {
     }
 
     /**
-     * Son log kayıtlarını ekrana yazar.
+     * Son log kayıtlarını ekrana yazar
      */
     private void loglariGoster() {
         List<String> loglar = loglayici.sonLoglariOku(20);
@@ -194,5 +195,21 @@ public class Application {
             System.out.println(satir);
         }
         System.out.println();
+    }
+    private void enerjiRaporuDosyayaYaz() {
+        Thread raporThread = new Thread(new EnerjiRaporuGorevi(cihazYoneticisi, loglayici), "EnerjiRaporu-Thread");
+        raporThread.start();
+        try {
+            raporThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Rapor üretimi kesintiye uğradı.");
+        }
+    }
+    private void evSahibiYetkisiKontrolEt() {
+        if (kullaniciYoneticisi.getAktifKullanici() == null
+            || !kullaniciYoneticisi.getAktifKullanici().evSahibiMi()) {
+            throw new YetkisizIslemHatasi("Bu işlem için 'Ev Sahibi' yetkisi gereklidir.");
+        }
     }
 }
