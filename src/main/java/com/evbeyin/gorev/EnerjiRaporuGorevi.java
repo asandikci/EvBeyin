@@ -16,7 +16,8 @@ import com.evbeyin.yardimci.Loglayici;
 import com.evbeyin.yonetici.CihazYoneticisi;
 
 /**
- * Cihazların enerji tüketim raporunu ayrı bir thread üzerinde dosyaya yazan görev.
+ * Cihazların enerji tüketim raporunu ayrı bir thread üzerinde dosyaya yazan
+ * görev.
  */
 public class EnerjiRaporuGorevi implements Runnable {
 
@@ -53,8 +54,8 @@ public class EnerjiRaporuGorevi implements Runnable {
                 double watt = EnerjiHesaplayici.anlikGucWatt(cihaz);
                 double kwh = EnerjiHesaplayici.saatlikTuketimKwh(cihaz);
                 toplamSaatlik += kwh;
-                yazici.write(String.format("- %s [%s]: %.1f W (%.3f kWh/saat)",
-                    cihaz.getIsim(), cihaz.getClass().getSimpleName(), watt, kwh));
+                yazici.write(String.format("- %s [%s]: %.1f W (%.3f kWh/saat)", cihaz.getIsim(),
+                        cihaz.getClass().getSimpleName(), watt, kwh));
                 yazici.newLine();
             }
 

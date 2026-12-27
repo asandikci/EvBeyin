@@ -26,7 +26,7 @@ public class Main {
     }
 
     private static String argumanlariIsle(String[] args) throws GecersizDeger {
-        String configYolu = "varsayilan-ayarlar.json";
+        String configYolu = "veritabani/veritabani.json";
 
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];

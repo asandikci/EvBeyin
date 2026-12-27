@@ -5,13 +5,13 @@ import java.util.Locale;
 import java.util.Scanner;
 
 import com.evbeyin.cihaz.temel.AkilliCihaz;
+import com.evbeyin.gorev.EnerjiRaporuGorevi;
+import com.evbeyin.gorev.OtomatikKayitThread;
 import com.evbeyin.istisna.*;
 import com.evbeyin.kullanici.KullaniciYoneticisi;
 import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.Loglayici;
 import com.evbeyin.yonetici.CihazYoneticisi;
-import com.evbeyin.gorev.EnerjiRaporuGorevi;
-import com.evbeyin.gorev.OtomatikKayitThread;
 
 public class Application {
 
@@ -66,7 +66,7 @@ public class Application {
                     loglayici.logla("Hata: " + e.getMessage());
                 }
             }
-        }finally {
+        } finally {
             otomatikKayit.durdur();
             try {
                 otomatikKayit.join(2000);
@@ -196,6 +196,7 @@ public class Application {
         }
         System.out.println();
     }
+
     private void enerjiRaporuDosyayaYaz() {
         Thread raporThread = new Thread(new EnerjiRaporuGorevi(cihazYoneticisi, loglayici), "EnerjiRaporu-Thread");
         raporThread.start();
@@ -206,9 +207,9 @@ public class Application {
             System.err.println("Rapor üretimi kesintiye uğradı.");
         }
     }
+
     private void evSahibiYetkisiKontrolEt() {
-        if (kullaniciYoneticisi.getAktifKullanici() == null
-            || !kullaniciYoneticisi.getAktifKullanici().evSahibiMi()) {
+        if (kullaniciYoneticisi.getAktifKullanici() == null || !kullaniciYoneticisi.getAktifKullanici().evSahibiMi()) {
             throw new YetkisizIslemHatasi("Bu işlem için 'Ev Sahibi' yetkisi gereklidir.");
         }
     }

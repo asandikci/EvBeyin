@@ -12,7 +12,7 @@ import java.nio.file.StandardOpenOption;
  * Veritabanı dosyalarının güvenli okunması ve atomik yazılması için yardımcı
  * metotlar.
  */
-final class VeritabaniDosya {
+public final class VeritabaniDosya {
 
     private VeritabaniDosya() {
     }
@@ -26,7 +26,7 @@ final class VeritabaniDosya {
      * @throws IOException
      *             dosya okunamazsa
      */
-    static String oku(Path dosya) throws IOException {
+    public static String oku(Path dosya) throws IOException {
         String icerik = Files.readString(dosya, StandardCharsets.UTF_8);
         if (!icerik.isEmpty() && icerik.charAt(0) == '\uFEFF') {
             return icerik.substring(1);
@@ -44,7 +44,7 @@ final class VeritabaniDosya {
      * @throws IOException
      *             yazma veya taşıma başarısızsa
      */
-    static void atomikYaz(Path dosya, String icerik) throws IOException {
+    public static void atomikYaz(Path dosya, String icerik) throws IOException {
         Path hedef = dosya.toAbsolutePath();
         Path ustDizin = hedef.getParent();
         if (ustDizin != null) {

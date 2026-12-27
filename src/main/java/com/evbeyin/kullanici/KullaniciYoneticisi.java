@@ -1,7 +1,6 @@
 package com.evbeyin.kullanici;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -13,6 +12,7 @@ import java.util.Scanner;
 
 import com.evbeyin.istisna.GecersizDeger;
 import com.evbeyin.veritabani.JsonYardimci;
+import com.evbeyin.veritabani.VeritabaniDosya;
 import com.evbeyin.yardimci.Loglayici;
 
 /**
@@ -20,7 +20,7 @@ import com.evbeyin.yardimci.Loglayici;
  */
 public class KullaniciYoneticisi {
 
-    private static final Path KULLANICI_DOSYASI = Path.of("kullanicilar.json");
+    private static final Path KULLANICI_DOSYASI = Path.of("veritabani", "kullanicilar.json");
 
     private final Loglayici loglayici;
     private final Map<String, Kullanici> kullanicilar = new LinkedHashMap<>();
@@ -82,7 +82,7 @@ public class KullaniciYoneticisi {
             return;
         }
         try {
-            String icerik = Files.readString(KULLANICI_DOSYASI, StandardCharsets.UTF_8);
+            String icerik = VeritabaniDosya.oku(KULLANICI_DOSYASI);
             if (icerik.isBlank()) {
                 return;
             }
@@ -129,7 +129,7 @@ public class KullaniciYoneticisi {
 
         try {
             String json = JsonYardimci.yaz(kok);
-            Files.writeString(KULLANICI_DOSYASI, json, StandardCharsets.UTF_8);
+            VeritabaniDosya.atomikYaz(KULLANICI_DOSYASI, json);
         } catch (IOException | GecersizDeger e) {
             System.err.println("Kullanıcı dosyası yazılamadı: " + e.getMessage());
             loglayici.logla("Kullanıcı dosyası yazma hatası: " + e.getMessage());

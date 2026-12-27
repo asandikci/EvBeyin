@@ -1136,6 +1136,7 @@ public class CihazYoneticisi {
             throw new GecersizDeger(hataMesaji, e);
         }
     }
+
     /**
      * Kullanıcıdan sıralama ölçütü alarak cihazları sıralar ve listeler.
      */
@@ -1146,9 +1147,8 @@ public class CihazYoneticisi {
         }
 
         int secim = secimOku(scanner, "Sıralama Ölçütü Seçin", "Geçersiz sıralama seçimi",
-            "İsme göre (A-Z / Doğal sıralama)",
-            "Enerji tüketimine göre (Yüksekten düşüğe)",
-            "Cihaz türüne göre (A-Z)");
+                "İsme göre (A-Z / Doğal sıralama)", "Enerji tüketimine göre (Yüksekten düşüğe)",
+                "Cihaz türüne göre (A-Z)");
 
         List<AkilliCihaz> siraliListe = cihazDeposu.siralamayaHazirListeAl();
         String baslik;
@@ -1172,6 +1172,7 @@ public class CihazYoneticisi {
         CihazDeposu.listeyiYazdir(siraliListe, baslik);
         CihazDeposu.ozetYazdir(siraliListe);
     }
+
     /**
      * Arka plan threadi tarafından çağrılan eş zamanlı kayıt metodu
      */

@@ -30,7 +30,7 @@ mvn spotless:apply
 
 ### Veritabanı
 
-Cihaz verileri `--config` ile belirtilen `.json` veya `.xml` dosyasında saklanır. Varsayılan dosya `varsayilan-ayarlar.json` yoludur. Kayıtlar açılışta yüklenir, ekleme/silme/kontrol/sıfırlama sonrası otomatik kaydedilir.
+Cihaz verileri `--config` ile belirtilen `.json` veya `.xml` dosyasında saklanır. Varsayılan dosya `veritabani/veritabani.json` yoludur. Kullanıcı kayıtları `veritabani/kullanicilar.json` dosyasında tutulur. Kayıtlar açılışta yüklenir, ekleme/silme/kontrol/sıfırlama sonrası otomatik kaydedilir.
 
 Konsol komutları: `yardim`, `durum`, `config`, `cihazekle`, `cihazsil`, `cihazkontrol`, `cihazsifirla`, `enerji`, `loglar`, `cikis`.
 
