@@ -96,6 +96,14 @@ public class XmlVeriDeposu implements VeriDeposu {
                             kayit.put("aciklama", kayitElemani.getAttribute("aciklama"));
                             kayit.put("tetiklendi", Boolean.parseBoolean(kayitElemani.getAttribute("tetiklendi")));
                             kayit.put("zaman", kayitElemani.getAttribute("zaman"));
+                            String siddetMetni = kayitElemani.getAttribute("siddet");
+                            if (!siddetMetni.isBlank()) {
+                                try {
+                                    kayit.put("siddet", Long.parseLong(siddetMetni));
+                                } catch (NumberFormatException e) {
+                                    throw new GecersizDeger("Geçersiz XML şiddet değeri: " + siddetMetni, e);
+                                }
+                            }
                             sensorKayitlari.add(kayit);
                         }
                         ozellikler.put("kayitlar", sensorKayitlari);
@@ -256,6 +264,7 @@ public class XmlVeriDeposu implements VeriDeposu {
             kayitElemani.setAttribute("aciklama", metinAl(kayit, "aciklama"));
             kayitElemani.setAttribute("tetiklendi", String.valueOf(booleanAl(kayit, "tetiklendi", false)));
             kayitElemani.setAttribute("zaman", metinAl(kayit, "zaman"));
+            kayitElemani.setAttribute("siddet", metinAl(kayit, "siddet"));
             eleman.appendChild(kayitElemani);
         }
         return eleman;

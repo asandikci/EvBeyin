@@ -72,6 +72,9 @@ public final class CihazDonusturucu {
         List<CihazKaydi> kayitlar = new ArrayList<>();
         for (AkilliCihaz cihaz : cihazlar) {
             Map<String, Object> ozellikler = new LinkedHashMap<>();
+            ozellikler.put("katNo", cihaz.getKatNo());
+            ozellikler.put("cihazNo", cihaz.getCihazNo());
+            ozellikler.put("nominalVoltaj", cihaz.getNominalVoltaj());
             if (cihaz instanceof Kilit kilit) {
                 ozellikler.put("sifre", kilit.sifreGetir());
                 ozellikler.put("kilitli", kilit.kilitliMi());
@@ -157,6 +160,7 @@ public final class CihazDonusturucu {
                     kayit.put("aciklama", veri.getAciklama());
                     kayit.put("tetiklendi", veri.isTetiklendi());
                     kayit.put("zaman", veri.getZaman().toString());
+                    kayit.put("siddet", veri.getSiddet());
                     sensorKayitlari.add(kayit);
                 }
                 if (!sensorKayitlari.isEmpty()) {
@@ -199,19 +203,24 @@ public final class CihazDonusturucu {
         }
         Map<String, Object> ozellikler = kayit.getOzellikler();
         return switch (tur) {
+            case "AydinlatmaCihazi" -> new AydinlatmaCihazi(isim);
             case "Abajur" -> new Abajur(isim);
             case "TavanLambasi" -> new TavanLambasi(isim);
             case "DisKapiKilidi" -> kilitOlustur(true, isim, ozellikler);
             case "OdaKilidi" -> kilitOlustur(false, isim, ozellikler);
+            case "SesSistemi" -> new SesSistemi(isim);
             case "Hoparlor" -> new Hoparlor(isim);
             case "Zil" -> new Zil(isim);
+            case "AciklikSensoru" -> new AciklikSensoru(isim);
             case "KapiSensoru" -> new KapiSensoru(isim);
             case "PencereSensoru" -> new PencereSensoru(isim);
             case "DumanSensoru" -> new DumanSensoru(isim);
             case "HareketSensoru" -> new HareketSensoru(isim);
             case "SuBaskiniSensoru" -> new SuBaskiniSensoru(isim);
+            case "Ekran" -> new Ekran(isim);
             case "Monitor" -> new Monitor(isim);
             case "Televizyon" -> new Televizyon(isim);
+            case "EvAleti" -> new EvAleti(isim);
             case "BulasikMakinesi" -> new BulasikMakinesi(isim);
             case "Buzdolabi" -> new Buzdolabi(isim);
             case "CamasirMakinesi" -> new CamasirMakinesi(isim);
@@ -220,6 +229,7 @@ public final class CihazDonusturucu {
             case "KahveMakinesi" -> new KahveMakinesi(isim);
             case "Mikser" -> new Mikser(isim);
             case "RobotSupurge" -> new RobotSupurge(isim);
+            case "Iklimlendirme" -> new Iklimlendirme(isim);
             case "Klima" -> new Klima(isim);
             case "Vantilator" -> new Vantilator(isim);
             case "Kombi" -> new Kombi(isim);
@@ -238,6 +248,21 @@ public final class CihazDonusturucu {
     }
 
     private static void durumuUygula(AkilliCihaz cihaz, Map<String, Object> ozellikler) throws GecersizDeger {
+        int katNo = tamSayiDeger(ozellikler, "katNo", Byte.toUnsignedInt(cihaz.getKatNo()));
+        int cihazNo = tamSayiDeger(ozellikler, "cihazNo", Short.toUnsignedInt(cihaz.getCihazNo()));
+        double nominalVoltaj = ondalikSayiDeger(ozellikler, "nominalVoltaj", cihaz.getNominalVoltaj());
+        if (katNo < 1 || katNo > 100) {
+            throw new GecersizDeger("Kayıtlı kat numarası geçersiz: " + katNo);
+        }
+        if (cihazNo < 1 || cihazNo > 9999) {
+            throw new GecersizDeger("Kayıtlı cihaz numarası geçersiz: " + cihazNo);
+        }
+        if (Double.isNaN(nominalVoltaj) || Double.isInfinite(nominalVoltaj) || nominalVoltaj < 100.0
+                || nominalVoltaj > 240.0) {
+            throw new GecersizDeger("Kayıtlı nominal voltaj geçersiz: " + nominalVoltaj);
+        }
+        cihaz.durumYukle((byte) katNo, (short) cihazNo, (float) nominalVoltaj);
+
         if (cihaz instanceof Kilit kilit) {
             if (kilit instanceof DisKapiKilidi disKapi) {
                 disKapi.otomatikKilitAyarla(booleanDeger(ozellikler, "otomatikKilit", true));
@@ -258,11 +283,11 @@ public final class CihazDonusturucu {
                     tamSayiDeger(ozellikler, "sonParlaklik", ParlaklikAyarlanabilir.VARSAYILAN_PARLAKLIK),
                     booleanDeger(ozellikler, "bagli", true));
         } else if (cihaz instanceof AydinlatmaCihazi aydinlatma) {
-            aydinlatma.durumYukle(booleanDeger(ozellikler, "acik", false),
-                    tamSayiDeger(ozellikler, "sonParlaklik", ParlaklikAyarlanabilir.VARSAYILAN_PARLAKLIK));
+            int sonParlaklik = tamSayiDeger(ozellikler, "sonParlaklik", ParlaklikAyarlanabilir.VARSAYILAN_PARLAKLIK);
+            aydinlatma.durumYukle(booleanDeger(ozellikler, "acik", false), sonParlaklik);
         } else if (cihaz instanceof SesSistemi sesSistemi) {
-            sesSistemi.durumYukle(booleanDeger(ozellikler, "acik", false),
-                    tamSayiDeger(ozellikler, "sonSes", SesAyarlanabilir.VARSAYILAN_SES),
+            int sonSes = tamSayiDeger(ozellikler, "sonSes", SesAyarlanabilir.VARSAYILAN_SES);
+            sesSistemi.durumYukle(booleanDeger(ozellikler, "acik", false), sonSes,
                     booleanDeger(ozellikler, "sessizde", false));
             if (sesSistemi instanceof Hoparlor hoparlor) {
                 hoparlor.durumYukle(metinDeger(ozellikler, "calanIcerik", null));
@@ -324,8 +349,12 @@ public final class CihazDonusturucu {
                     String aciklama = zorunluMetin(kayitMap, "aciklama");
                     boolean tetiklendi = booleanDeger(kayitMap, "tetiklendi", false);
                     LocalDateTime zaman = zamanDeger(kayitMap, "zaman");
+                    int siddet = tamSayiDeger(kayitMap, "siddet", 50);
+                    if (siddet < 0 || siddet > 100) {
+                        throw new GecersizDeger("Geçersiz sensör şiddeti: " + siddet);
+                    }
                     try {
-                        sensor.kayitEkle(new SensorVerisi(aciklama, tetiklendi, zaman));
+                        sensor.kayitEkle(new SensorVerisi(aciklama, tetiklendi, zaman, (byte) siddet));
                     } catch (IllegalArgumentException e) {
                         throw new GecersizDeger("Geçersiz sensör kaydı: " + e.getMessage(), e);
                     }

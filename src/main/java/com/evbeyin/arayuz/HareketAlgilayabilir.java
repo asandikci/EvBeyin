@@ -20,4 +20,14 @@ public interface HareketAlgilayabilir {
      * @return son hareket zamanı hiç hareket algılanmadıysa null
      */
     LocalDateTime sonHareketZamani();
+
+    /**
+     * Son 24 saat içinde hareket algılanıp algılanmadığını döndürür.
+     *
+     * @return son 24 saatte hareket varsa true
+     */
+    default boolean son24SaatteHareketVarMi() {
+        LocalDateTime sonHareket = sonHareketZamani();
+        return sonHareket != null && sonHareket.isAfter(LocalDateTime.now().minusHours(24));
+    }
 }

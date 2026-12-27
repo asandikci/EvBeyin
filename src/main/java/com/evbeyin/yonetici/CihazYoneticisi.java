@@ -1,11 +1,17 @@
 package com.evbeyin.yonetici;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
+import java.util.TreeMap;
 
 import com.evbeyin.arayuz.AcipKapatilabilir;
+import com.evbeyin.arayuz.HareketAlgilayabilir;
 import com.evbeyin.arayuz.ParlaklikAyarlanabilir;
 import com.evbeyin.arayuz.Programlanabilir;
 import com.evbeyin.arayuz.SesAyarlanabilir;
@@ -51,6 +57,7 @@ import com.evbeyin.istisna.BaglantiHatasi;
 import com.evbeyin.istisna.CihazBulunamadi;
 import com.evbeyin.istisna.CihazTakilmasi;
 import com.evbeyin.istisna.GecersizDeger;
+import com.evbeyin.veritabani.CihazDonusturucu;
 import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.CihazSifirlayici;
 import com.evbeyin.yardimci.EnerjiHesaplayici;
@@ -162,6 +169,19 @@ public class CihazYoneticisi {
     }
 
     /**
+     * Kayıtlı cihazları cihaz türüne göre gruplar.
+     *
+     * @return cihaz türü ile o türdeki cihaz listesini eşleyen harita
+     */
+    public synchronized Map<String, List<AkilliCihaz>> kategoriyeGoreGrupla() {
+        Map<String, List<AkilliCihaz>> sonuc = new TreeMap<>();
+        for (AkilliCihaz cihaz : cihazDeposu.tureGoreFiltrele(AkilliCihaz.class)) {
+            sonuc.computeIfAbsent(cihaz.cihazTuru(), k -> new ArrayList<>()).add(cihaz);
+        }
+        return sonuc;
+    }
+
+    /**
      * İndekse göre cihaz bulur.
      *
      * @param indeks
@@ -243,8 +263,8 @@ public class CihazYoneticisi {
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
-        int secim = sayiOku(scanner, "Silmek istediğiniz cihaz numarası (iptal için 0): ",
-                "Lütfen geçerli bir sayı girin.");
+        int secim = aralikliSayiOku(scanner, "Silmek istediğiniz cihaz numarası (iptal için 0): ",
+                "Lütfen geçerli bir cihaz numarası girin.", 0, cihazDeposu.boyut());
         if (secim == 0) {
             System.out.println("Silme işlemi iptal edildi.");
             return;
@@ -287,8 +307,8 @@ public class CihazYoneticisi {
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
-        int secim = sayiOku(scanner, "Sıfırlanacak cihaz numarası (tümü için 0, iptal için -1): ",
-                "Lütfen geçerli bir sayı girin.");
+        int secim = aralikliSayiOku(scanner, "Sıfırlanacak cihaz numarası (tümü için 0, iptal için -1): ",
+                "Lütfen geçerli bir cihaz numarası girin.", -1, cihazDeposu.boyut());
         if (secim == -1) {
             System.out.println("Sıfırlama işlemi iptal edildi.");
             return;
@@ -303,6 +323,7 @@ public class CihazYoneticisi {
 
         AkilliCihaz hedef = cihazBul(secim - 1);
         CihazSifirlayici.sifirla(hedef);
+        cihazDeposu.guncelle(secim - 1, hedef);
         loglayici.logla("Cihaz sıfırlandı: " + hedef.getIsim());
         System.out.println("Başarılı: '" + hedef.getIsim() + "' sıfırlandı.");
         kaydet();
@@ -359,10 +380,12 @@ public class CihazYoneticisi {
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
-        int secim = sayiOku(scanner, "Seçiminiz: ", "Lütfen geçerli bir cihaz numarası girin.");
+        int secim = aralikliSayiOku(scanner, "Seçiminiz: ", "Lütfen geçerli bir cihaz numarası girin.", 1,
+                cihazDeposu.boyut());
         AkilliCihaz secilen = cihazBul(secim - 1);
         System.out.println("\nSeçilen: " + secilen.getIsim() + " | " + secilen.durumBildir());
         System.out.println("--- İşlemler ---");
+        Map<String, Object> oncekiOzellikler = CihazDonusturucu.kayitlaraCevir(List.of(secilen)).get(0).getOzellikler();
 
         try {
             if (secilen instanceof Kilit kilit) {
@@ -379,7 +402,12 @@ public class CihazYoneticisi {
             cihazaOzelIslemler(secilen, scanner);
             sensorIslemleri(secilen, scanner);
         } finally {
-            kaydet();
+            Map<String, Object> sonrakiOzellikler = CihazDonusturucu.kayitlaraCevir(List.of(secilen)).get(0)
+                    .getOzellikler();
+            if (!oncekiOzellikler.equals(sonrakiOzellikler)) {
+                cihazDeposu.guncelle(secim - 1, secilen);
+                kaydet();
+            }
         }
     }
 
@@ -651,13 +679,15 @@ public class CihazYoneticisi {
         if (geceModuAcildi) {
             return;
         }
-        System.out.print("Yeni parlaklık (0-100, atlamak için Enter): ");
-        String girdi = scanner.nextLine().trim();
-        if (!girdi.isEmpty()) {
+        degerOku(scanner, "Yeni parlaklık (0-100, atlamak için Enter): ", girdi -> {
             int seviye = tamSayiOku(girdi, "Parlaklık sayı olmalıdır.");
-            parlaklik.parlaklikAyarla(seviye);
+            if (secilen instanceof AydinlatmaCihazi aydinlatma) {
+                aydinlatma.setParlaklik(seviye);
+            } else {
+                parlaklik.parlaklikAyarla(seviye);
+            }
             loglayici.logla(secilen.getIsim() + " parlaklık %" + seviye + " yapıldı.");
-        }
+        });
     }
 
     /**
@@ -676,13 +706,15 @@ public class CihazYoneticisi {
      */
     private void sesIsle(AkilliCihaz secilen, Scanner scanner) throws GecersizDeger, BaglantiHatasi, CihazTakilmasi {
         if (secilen instanceof SesAyarlanabilir ses) {
-            System.out.print("Yeni ses seviyesi (0-100, atlamak için Enter): ");
-            String girdi = scanner.nextLine().trim();
-            if (!girdi.isEmpty()) {
+            degerOku(scanner, "Yeni ses seviyesi (0-100, atlamak için Enter): ", girdi -> {
                 int seviye = tamSayiOku(girdi, "Ses seviyesi sayı olmalıdır.");
-                ses.sesAyarla(seviye);
+                if (secilen instanceof SesSistemi sesSistemi) {
+                    sesSistemi.setSesSeviyesi(seviye);
+                } else {
+                    ses.sesAyarla(seviye);
+                }
                 loglayici.logla(secilen.getIsim() + " ses seviyesi %" + seviye + " yapıldı.");
-            }
+            });
         }
 
         if (secilen instanceof Hoparlor hoparlor) {
@@ -723,14 +755,11 @@ public class CihazYoneticisi {
         if (!(secilen instanceof SicaklikAyarlanabilir sicaklik)) {
             return;
         }
-        System.out.print("Yeni sıcaklık (atlamak için Enter): ");
-        String girdi = scanner.nextLine().trim();
-        if (girdi.isEmpty()) {
-            return;
-        }
-        double derece = ondalikSayiOku(girdi, "Sıcaklık sayı olmalıdır.");
-        sicaklik.sicaklikAyarla(derece);
-        loglayici.logla(secilen.getIsim() + " sıcaklık " + derece + " yapıldı.");
+        degerOku(scanner, "Yeni sıcaklık (atlamak için Enter): ", girdi -> {
+            double derece = ondalikSayiOku(girdi, "Sıcaklık sayı olmalıdır.");
+            sicaklik.sicaklikAyarla(derece);
+            loglayici.logla(secilen.getIsim() + " sıcaklık " + derece + " yapıldı.");
+        });
     }
 
     /**
@@ -753,7 +782,7 @@ public class CihazYoneticisi {
         if (!(secilen instanceof Programlanabilir programlanabilir)) {
             return;
         }
-        List<Program> programlar = programlanabilir.programlariAl();
+        Set<Program> programlar = programlanabilir.benzersizProgramlar();
         System.out.println("--- Programlar (" + programlar.size() + ") ---");
         for (Program program : programlar) {
             System.out.println("  " + program);
@@ -852,37 +881,29 @@ public class CihazYoneticisi {
     private void cihazaOzelIslemler(AkilliCihaz secilen, Scanner scanner)
             throws GecersizDeger, BaglantiHatasi, CihazTakilmasi {
         if (secilen instanceof Televizyon televizyon) {
-            System.out.print("Yeni kanal numarası (atlamak için Enter): ");
-            String girdi = scanner.nextLine().trim();
-            if (!girdi.isEmpty()) {
+            degerOku(scanner, "Yeni kanal numarası (atlamak için Enter): ", girdi -> {
                 int kanal = tamSayiOku(girdi, "Kanal numarası sayı olmalıdır.");
                 televizyon.kanalDegistir(kanal);
                 loglayici.logla(televizyon.getIsim() + " kanalı " + kanal + " yapıldı.");
-            }
+            });
         } else if (secilen instanceof MikrodalgaFirini mikrodalga) {
-            System.out.print("Yeni güç seviyesi (atlamak için Enter): ");
-            String girdi = scanner.nextLine().trim();
-            if (!girdi.isEmpty()) {
+            degerOku(scanner, "Yeni güç seviyesi (atlamak için Enter): ", girdi -> {
                 int guc = tamSayiOku(girdi, "Güç seviyesi sayı olmalıdır.");
                 mikrodalga.gucAyarla(guc);
                 loglayici.logla(mikrodalga.getIsim() + " gücü " + guc + " yapıldı.");
-            }
+            });
         } else if (secilen instanceof Mikser mikser) {
-            System.out.print("Yeni hız (atlamak için Enter): ");
-            String girdi = scanner.nextLine().trim();
-            if (!girdi.isEmpty()) {
+            degerOku(scanner, "Yeni hız (atlamak için Enter): ", girdi -> {
                 int hiz = tamSayiOku(girdi, "Hız sayı olmalıdır.");
                 mikser.hizAyarla(hiz);
                 loglayici.logla(mikser.getIsim() + " hızı " + hiz + " yapıldı.");
-            }
+            });
         } else if (secilen instanceof Vantilator vantilator) {
-            System.out.print("Yeni hız (atlamak için Enter): ");
-            String girdi = scanner.nextLine().trim();
-            if (!girdi.isEmpty()) {
+            degerOku(scanner, "Yeni hız (atlamak için Enter): ", girdi -> {
                 int hiz = tamSayiOku(girdi, "Hız sayı olmalıdır.");
                 vantilator.hizAyarla(hiz);
                 loglayici.logla(vantilator.getIsim() + " hızı " + hiz + " yapıldı.");
-            }
+            });
         } else if (secilen instanceof RobotSupurge robot) {
             System.out.println("1. Temizliği Başlat  |  2. Temizliği Durdur  |  3. Şarj Et");
             System.out.print("İşlem (atlamak için Enter): ");
@@ -991,6 +1012,13 @@ public class CihazYoneticisi {
                 loglayici.logla(su.getIsim() + " normal duruma döndü ve alarm susturuldu.");
             }
         }
+
+        if (sensor instanceof HareketAlgilayabilir hareketAlgilayabilir) {
+            System.out.println(
+                    "Son 24 saatte hareket: " + (hareketAlgilayabilir.son24SaatteHareketVarMi() ? "Evet" : "Hayır"));
+        }
+        System.out
+                .println(sensor.getIsim() + " son 7 gün kayıt sayısı: " + sensor.kaydiAl().sonHaftakiVeriler().size());
     }
 
     /**
@@ -1054,13 +1082,22 @@ public class CihazYoneticisi {
         for (int i = 0; i < secenekler.length; i++) {
             System.out.printf("%d. %s%n", i + 1, secenekler[i]);
         }
-        System.out.printf("Seçiminiz (1-%d): ", secenekler.length);
-        String girdi = scanner.nextLine().trim();
-        int secim = tamSayiOku(girdi, hataMesaji);
-        if (secim < 1 || secim > secenekler.length) {
-            throw new GecersizDeger(hataMesaji + ": " + girdi);
+        while (true) {
+            System.out.printf("Seçiminiz (1-%d): ", secenekler.length);
+            if (!scanner.hasNextLine()) {
+                throw new GecersizDeger("Girdi akışı sonlandı.");
+            }
+            String girdi = scanner.nextLine().trim();
+            try {
+                int secim = tamSayiOku(girdi, hataMesaji);
+                if (secim >= 1 && secim <= secenekler.length) {
+                    return secim;
+                }
+                System.out.println("Hata: " + hataMesaji + ": " + girdi + " Lütfen tekrar deneyin.");
+            } catch (GecersizDeger e) {
+                System.out.println("Hata: " + e.getMessage() + " Lütfen tekrar deneyin.");
+            }
         }
-        return secim;
     }
 
     /**
@@ -1095,8 +1132,85 @@ public class CihazYoneticisi {
      *             girdi sayı değilse
      */
     private int sayiOku(Scanner scanner, String soru, String hataMesaji) throws GecersizDeger {
-        System.out.print(soru);
-        return tamSayiOku(scanner.nextLine().trim(), hataMesaji);
+        while (true) {
+            System.out.print(soru);
+            if (!scanner.hasNextLine()) {
+                throw new GecersizDeger("Girdi akışı sonlandı.");
+            }
+            String girdi = scanner.nextLine().trim();
+            try {
+                return tamSayiOku(girdi, hataMesaji);
+            } catch (GecersizDeger e) {
+                System.out.println("Hata: " + e.getMessage() + " Lütfen tekrar deneyin.");
+            }
+        }
+    }
+
+    /**
+     * İstemi yazdırıp kullanıcıdan belirli aralıkta bir tam sayı okur.
+     *
+     * @param scanner
+     *            kullanıcı girdilerini okuyan tarayıcı
+     * @param soru
+     *            kullanıcıya gösterilecek istem
+     * @param hataMesaji
+     *            geçersiz değer mesajı
+     * @param min
+     *            kabul edilen en küçük değer
+     * @param max
+     *            kabul edilen en büyük değer
+     * @return aralık içindeki sayı
+     * @throws GecersizDeger
+     *             girdi akışı sonlanırsa
+     */
+    private int aralikliSayiOku(Scanner scanner, String soru, String hataMesaji, int min, int max)
+            throws GecersizDeger {
+        while (true) {
+            int secim = sayiOku(scanner, soru, hataMesaji);
+            if (secim >= min && secim <= max) {
+                return secim;
+            }
+            System.out.println("Hata: " + hataMesaji + ": " + secim + " Lütfen tekrar deneyin.");
+        }
+    }
+
+    /**
+     * Kullanıcıdan isteğe bağlı bir değer okuyup geçerli olana kadar işler.
+     *
+     * @param scanner
+     *            kullanıcı girdilerini okuyan tarayıcı
+     * @param soru
+     *            kullanıcıya gösterilecek istem
+     * @param isleyici
+     *            girilen değeri uygulayan işleyici
+     * @throws GecersizDeger
+     *             girdi akışı sonlanırsa
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     */
+    private void degerOku(Scanner scanner, String soru, GirisIsleyici isleyici) throws GecersizDeger, BaglantiHatasi {
+        while (true) {
+            System.out.print(soru);
+            if (!scanner.hasNextLine()) {
+                throw new GecersizDeger("Girdi akışı sonlandı.");
+            }
+            String girdi = scanner.nextLine().trim();
+            if (girdi.isEmpty()) {
+                return;
+            }
+            try {
+                isleyici.isle(girdi);
+                return;
+            } catch (GecersizDeger e) {
+                System.out.println("Hata: " + e.getMessage() + " Lütfen tekrar deneyin.");
+            }
+        }
+    }
+
+    /** Kullanıcı girdisini uygulayan işleyici arayüzü. */
+    @FunctionalInterface
+    private interface GirisIsleyici {
+        void isle(String girdi) throws GecersizDeger, BaglantiHatasi;
     }
 
     /**
@@ -1148,7 +1262,7 @@ public class CihazYoneticisi {
 
         int secim = secimOku(scanner, "Sıralama Ölçütü Seçin", "Geçersiz sıralama seçimi",
                 "İsme göre (A-Z / Doğal sıralama)", "Enerji tüketimine göre (Yüksekten düşüğe)",
-                "Cihaz türüne göre (A-Z)");
+                "Cihaz türüne göre (A-Z)", "Kat numarasına göre");
 
         List<AkilliCihaz> siraliListe = cihazDeposu.siralamayaHazirListeAl();
         String baslik;
@@ -1165,6 +1279,17 @@ public class CihazYoneticisi {
             case 3 -> {
                 siraliListe.sort(new CihazTuruComparator());
                 baslik = "Türe Göre Sıralı Cihazlar";
+            }
+            case 4 -> {
+                Comparator<AkilliCihaz> katKarsilastirici = new Comparator<>() {
+                    @Override
+                    public int compare(AkilliCihaz a, AkilliCihaz b) {
+                        int sonuc = Byte.compare(a.getKatNo(), b.getKatNo());
+                        return sonuc != 0 ? sonuc : a.compareTo(b);
+                    }
+                };
+                siraliListe.sort(katKarsilastirici);
+                baslik = "Kat Numarasına Göre Sıralı Cihazlar";
             }
             default -> throw new GecersizDeger("Geçersiz sıralama seçimi.");
         }

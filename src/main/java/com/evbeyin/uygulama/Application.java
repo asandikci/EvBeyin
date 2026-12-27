@@ -2,6 +2,7 @@ package com.evbeyin.uygulama;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Scanner;
 
 import com.evbeyin.cihaz.temel.AkilliCihaz;
@@ -11,6 +12,7 @@ import com.evbeyin.istisna.*;
 import com.evbeyin.kullanici.KullaniciYoneticisi;
 import com.evbeyin.veritabani.Veritabani;
 import com.evbeyin.yardimci.Loglayici;
+import com.evbeyin.yardimci.SistemAyarlari;
 import com.evbeyin.yonetici.CihazYoneticisi;
 
 public class Application {
@@ -38,12 +40,13 @@ public class Application {
         loglayici.logla("Sistem başlatıldı.");
         System.out.println("Kullanılan veritabanı dosyası: " + configYolu);
         System.out.println("Sistem hazır. Komutları görmek için 'yardim', çıkmak için 'cikis' yazın.\n");
+        anaMenuYazdir();
 
         try (Scanner scanner = new Scanner(System.in)) {
             kullaniciYoneticisi.oturumBaslat(scanner);
             this.calisiyor = true;
 
-            while (calisiyor) {
+            do {
                 System.out.print("ev-beyin-> ");
 
                 if (!scanner.hasNextLine()) {
@@ -65,7 +68,7 @@ public class Application {
                     System.err.println("Beklenmeyen Hata - İşlem tamamlanamadı: " + e.getMessage());
                     loglayici.logla("Hata: " + e.getMessage());
                 }
-            }
+            } while (calisiyor);
         } finally {
             otomatikKayit.durdur();
             try {
@@ -95,11 +98,16 @@ public class Application {
     private void komutuCalistir(String girdi, Scanner scanner)
             throws CihazBulunamadi, BaglantiHatasi, CihazTakilmasi, GecersizDeger {
         String komut = girdi.toLowerCase(Locale.ROOT);
+        String numaraKomutu = menuNumarasiniKomutaCevir(komut);
+        if (numaraKomutu != null) {
+            komut = numaraKomutu;
+        }
 
         switch (komut) {
             case "yardim", "help" -> komutlariYazdir();
             case "durum", "status" -> durumGoster();
             case "config" -> System.out.println("Aktif veritabanı dosyası: " + configYolu);
+            case "kategoriler", "--kategoriler" -> kategorileriYazdir();
             case "cihazekle", "--cihazekle" -> {
                 evSahibiYetkisiKontrolEt();
                 cihazYoneticisi.cihazEkle(scanner);
@@ -121,8 +129,8 @@ public class Application {
                 System.out.println("Sistem güvenli şekilde kapatılıyor");
                 this.calisiyor = false;
             }
-            default -> throw new GecersizDeger(
-                    "Tanımsız komut: '" + girdi + "'. Kullanılabilir komutlar için 'yardim' yazın.");
+            default -> throw new GecersizDeger("Tanımsız komut: '" + girdi
+                    + "'. Kullanılabilir komutlar için 'yardim' yazın veya 1-13 arası bir menü numarası girin.");
         }
     }
 
@@ -130,21 +138,66 @@ public class Application {
      * Kullanılabilir komutları ekrana yazar.
      */
     private void komutlariYazdir() {
+        System.out.println("Kullanılabilir komutlar (numara veya komut adı girebilirsiniz):");
+        anaMenuYazdir();
+    }
+
+    /**
+     * Numaralı ana menüyü ekrana yazar.
+     */
+    private void anaMenuYazdir() {
         System.out.println("""
-                Kullanılabilir Komutlar:
-                  durum        Sistemin genel çalışma durumunu gösterir
-                  config       Aktif veritabanı dosyasının yolunu gösterir
-                  yardim       Bu komut listesini ekrana yazdırır
-                  cihazekle    Cihaz eklemek için kullanılır
-                  cihazsil     Eklenen cihazları silmek için kullanılır
-                  cihazkontrol Mevcut cihazların özelliklerini değiştirmek için kullanılır
-                  cihazsifirla Cihazları başlangıç durumuna sıfırlar
-                  enerji       Tahmini cihaz enerji tüketimini gösterir
-                  rapor        Enerji tüketim raporunu arka planda dosyaya yazar
-                  sirala       Cihazları isim,enerji tüketimi ve türüne göre sıralar
-                  loglar       Uygulamada gerçekleştirilen olayların kaydını ekrana yazar
-                  cikis        Uygulamayı sonlandırır
+                --- Ana Menü ---
+                 1) yardim         2) durum          3) config        4) cihazekle
+                 5) cihazsil       6) cihazkontrol   7) cihazsifirla  8) enerji
+                 9) rapor         10) sirala        11) kategoriler  12) loglar
+                13) cikis
                 """);
+    }
+
+    /**
+     * Menü numarasını komut adına çevirir.
+     *
+     * @param girdi
+     *            kullanıcı girdisi
+     * @return karşılık gelen komut veya menü numarası değilse null
+     */
+    private String menuNumarasiniKomutaCevir(String girdi) {
+        return switch (girdi) {
+            case "1" -> "yardim";
+            case "2" -> "durum";
+            case "3" -> "config";
+            case "4" -> "cihazekle";
+            case "5" -> "cihazsil";
+            case "6" -> "cihazkontrol";
+            case "7" -> "cihazsifirla";
+            case "8" -> "enerji";
+            case "9" -> "rapor";
+            case "10" -> "sirala";
+            case "11" -> "kategoriler";
+            case "12" -> "loglar";
+            case "13" -> "cikis";
+            default -> null;
+        };
+    }
+
+    /**
+     * Cihazları türlerine göre gruplayarak ekrana yazar.
+     */
+    private void kategorileriYazdir() {
+        Map<String, List<AkilliCihaz>> kategoriler = cihazYoneticisi.kategoriyeGoreGrupla();
+        if (kategoriler.isEmpty()) {
+            System.out.println("Kategorilere ayrılacak cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
+            return;
+        }
+        System.out.println("\n--- Cihaz Kategorileri ---");
+        for (Map.Entry<String, List<AkilliCihaz>> giris : kategoriler.entrySet()) {
+            System.out.println(giris.getKey() + " (" + giris.getValue().size() + " cihaz)");
+            for (AkilliCihaz cihaz : giris.getValue()) {
+                System.out.println("  - " + cihaz.getIsim());
+            }
+        }
+        System.out.println();
     }
 
     /**
@@ -159,11 +212,13 @@ public class Application {
         List<AkilliCihaz> cihazlar = cihazYoneticisi.cihazlariAl();
         System.out.println("""
                     Sistem Durumu
-                Durum           : Çevrimiçi (Aktif)
+                Durum           : Çevrim içi (Aktif)
                 Veritabanı      : %s
                 Aktif Kullanıcı : %s
                 Bağlı Cihaz     : %d
-                """.formatted(configYolu, kullaniciYoneticisi.getAktifKullaniciMetni(), cihazlar.size()));
+                Enerji Fiyatı   : %.2f TL/kWh
+                """.formatted(configYolu, kullaniciYoneticisi.getAktifKullaniciMetni(), cihazlar.size(),
+                SistemAyarlari.getInstance().getEnerjiBirimFiyati()));
 
         if (cihazlar.isEmpty()) {
             System.out.println("  (Henüz cihaz eklenmedi. Eklemek için 'cihazekle' yazın.)\n");

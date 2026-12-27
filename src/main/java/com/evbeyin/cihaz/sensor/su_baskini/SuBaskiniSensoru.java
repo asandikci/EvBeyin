@@ -53,6 +53,11 @@ public class SuBaskiniSensoru extends Sensor {
     }
 
     @Override
+    public String sensorTuru() {
+        return "Su Baskını Sensörü";
+    }
+
+    @Override
     public boolean tetiklendiMi() {
         return aktifMi() && suAlgilandi;
     }

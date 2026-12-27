@@ -1,6 +1,8 @@
 package com.evbeyin.arayuz;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.evbeyin.arayuz.model.Program;
 import com.evbeyin.istisna.BaglantiHatasi;
@@ -70,5 +72,14 @@ public interface Programlanabilir {
             }
         }
         return sayac;
+    }
+
+    /**
+     * Cihazdaki programların tekrarsız kümesini döndürür.
+     *
+     * @return benzersiz programlar
+     */
+    default Set<Program> benzersizProgramlar() {
+        return new HashSet<>(programlariAl());
     }
 }

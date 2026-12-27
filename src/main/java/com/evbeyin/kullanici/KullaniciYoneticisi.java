@@ -50,6 +50,10 @@ public class KullaniciYoneticisi {
         }
 
         System.out.print("Adınız: ");
+        if (!scanner.hasNextLine()) {
+            System.out.println("\nGirdi akışı sonlandı, oturum başlatılamadı.");
+            return;
+        }
         String isim = scanner.nextLine().trim();
         if (isim.isBlank()) {
             isim = "Misafir";
@@ -60,13 +64,28 @@ public class KullaniciYoneticisi {
         if (mevcut != null) {
             this.aktifKullanici = mevcut;
             loglayici.logla("Kayıtlı kullanıcı giriş yaptı: " + aktifKullanici);
-            System.out.println("Tekrar hoş geldiniz, " + aktifKullanici + "!\n");
+            System.out.println("Tekrar hoş geldiniz, " + aktifKullanici + "!");
+            System.out.println(mevcut.rolAciklamasi() + "\n");
             return;
         }
 
-        System.out.print("Rolünüz (1: Ev Sahibi, 2: Misafir): ");
-        String rolSecim = scanner.nextLine().trim();
-        String rol = rolSecim.equals("1") ? "Ev Sahibi" : "Misafir";
+        KullaniciRol rol = null;
+        while (rol == null) {
+            System.out.print("Rolünüz (1: Ev Sahibi, 2: Misafir): ");
+            if (!scanner.hasNextLine()) {
+                System.out.println("\nGirdi akışı sonlandı, oturum başlatılamadı.");
+                return;
+            }
+            String rolSecim = scanner.nextLine().trim();
+            if (rolSecim.equals("1")) {
+                rol = KullaniciRol.EV_SAHIBI;
+            } else if (rolSecim.equals("2")) {
+                rol = KullaniciRol.MISAFIR;
+            } else {
+                System.out.println("Hata: Geçersiz rol seçimi: '" + rolSecim + "'. Lütfen 1 veya 2 girin.");
+                loglayici.logla("Geçersiz rol seçimi: " + rolSecim);
+            }
+        }
 
         Kullanici yeniKullanici = new Kullanici(isim, rol);
         this.aktifKullanici = yeniKullanici;
@@ -74,7 +93,8 @@ public class KullaniciYoneticisi {
         kullanicilariKaydet();
 
         loglayici.logla("Yeni kullanıcı kaydedildi ve oturum başlatıldı: " + aktifKullanici);
-        System.out.println("Kaydınız tamamlandı. Hoş geldiniz, " + aktifKullanici + "!\n");
+        System.out.println("Kaydınız tamamlandı. Hoş geldiniz, " + aktifKullanici + "!");
+        System.out.println(yeniKullanici.rolAciklamasi() + "\n");
     }
 
     private void kullanicilariYukle() {
@@ -103,9 +123,25 @@ public class KullaniciYoneticisi {
                 }
                 Object isimObj = kayit.get("isim");
                 Object rolObj = kayit.get("rol");
-                if (isimObj instanceof String isim && rolObj instanceof String rol && !isim.isBlank()
-                        && !rol.isBlank()) {
-                    kullanicilar.put(isim.toLowerCase(Locale.ROOT), new Kullanici(isim, rol));
+                if (isimObj instanceof String isim && rolObj instanceof String rolMetni && !isim.isBlank()
+                        && !rolMetni.isBlank()) {
+                    try {
+                        KullaniciRol rol = KullaniciRol.cozumle(rolMetni);
+                        Object noObj = kayit.get("kullaniciNo");
+                        long kullaniciNo = noObj instanceof Number sayi ? sayi.longValue() : 0L;
+                        Kullanici kullanici = new Kullanici(isim, rol, null, kullaniciNo);
+                        Object epostaObj = kayit.get("eposta");
+                        if (epostaObj instanceof String eposta && !eposta.isBlank()) {
+                            try {
+                                kullanici.setEposta(eposta);
+                            } catch (GecersizDeger e) {
+                                loglayici.logla("Kullanıcı e-postası geçersiz, atlandı: " + e.getMessage());
+                            }
+                        }
+                        kullanicilar.put(isim.toLowerCase(Locale.ROOT), kullanici);
+                    } catch (GecersizDeger e) {
+                        loglayici.logla("Kullanıcı kaydı atlandı: " + e.getMessage());
+                    }
                 }
             }
         } catch (IOException | GecersizDeger e) {
@@ -121,8 +157,10 @@ public class KullaniciYoneticisi {
         List<Map<String, Object>> liste = new ArrayList<>();
         for (Kullanici kullanici : kullanicilar.values()) {
             Map<String, Object> kayit = new LinkedHashMap<>();
+            kayit.put("kullaniciNo", kullanici.getKullaniciNo());
             kayit.put("isim", kullanici.getIsim());
-            kayit.put("rol", kullanici.getRol());
+            kayit.put("rol", kullanici.getRolEnum().name());
+            kayit.put("eposta", kullanici.getEposta());
             liste.add(kayit);
         }
         kok.put("kullanicilar", liste);

@@ -53,6 +53,11 @@ public class DumanSensoru extends Sensor {
     }
 
     @Override
+    public String sensorTuru() {
+        return "Duman Sensörü";
+    }
+
+    @Override
     public boolean tetiklendiMi() {
         return aktifMi() && dumanAlgilandi;
     }

@@ -9,7 +9,7 @@ import com.evbeyin.istisna.CihazTakilmasi;
 /**
  * Kapı, pencere gibi açılıp kapanabilen noktaları izleyen sensörlerin sınıfı
  */
-public abstract class AciklikSensoru extends Sensor {
+public class AciklikSensoru extends Sensor {
 
     private boolean acik;
     private LocalDateTime sonDegisimZamani;
@@ -68,8 +68,18 @@ public abstract class AciklikSensoru extends Sensor {
     }
 
     @Override
+    public String sensorTuru() {
+        return "Açıklık Sensörü";
+    }
+
+    @Override
     public boolean tetiklendiMi() {
         return aktifMi() && acik;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', acik=" + acik + "}";
     }
 
     @Override

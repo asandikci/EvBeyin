@@ -5,6 +5,9 @@
 *.log
 logs/
 
+# Rapor çıktıları
+raporlar/
+
 # Veritabanı
 /veritabani/
 

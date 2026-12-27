@@ -1,0 +1,11 @@
+{
+  "surum": 1,
+  "kullanicilar": [
+    {
+      "kullaniciNo": 1,
+      "isim": "Aliberk",
+      "rol": "EV_SAHIBI",
+      "eposta": "ornek@evbeyin.local"
+    }
+  ]
+}

@@ -5,7 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Bir cihazın türü, ismi ve özelliklerini taşıyan veritabanı kaydı.
+ * Bir cihazın türü, ismi ve özelliklerini taşıyan veritabanı kaydı. Bu sınıf
+ * bir varlık modeli değil, kalıcılık katmanı için değişmez alanlara sahip bir
+ * veri taşıyıcı (DTO) kayıttır; bu nedenle alanları finaldir ve setter yerine
+ * getter sunar.
  */
 public final class CihazKaydi {
 
@@ -42,5 +45,10 @@ public final class CihazKaydi {
     /** Cihaz özelliklerini döndürür. */
     public Map<String, Object> getOzellikler() {
         return ozellikler;
+    }
+
+    @Override
+    public String toString() {
+        return "CihazKaydi{tur='" + tur + "', isim='" + isim + "', ozellikler=" + ozellikler + "}";
     }
 }

@@ -13,11 +13,7 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm ekran cihazları için ortak temel sınıf.
  */
-public abstract class Ekran extends AkilliCihaz
-        implements
-            AcipKapatilabilir,
-            ParlaklikAyarlanabilir,
-            UzaktanKontrolEdilebilir {
+public class Ekran extends AkilliCihaz implements AcipKapatilabilir, ParlaklikAyarlanabilir, UzaktanKontrolEdilebilir {
 
     private boolean acik;
     private int parlaklik;
@@ -30,12 +26,22 @@ public abstract class Ekran extends AkilliCihaz
      * @param isim
      *            cihaz ismi
      */
-    protected Ekran(String isim) {
+    public Ekran(String isim) {
         super(isim);
         this.acik = false;
         this.parlaklik = MIN_PARLAKLIK;
         this.sonParlaklik = VARSAYILAN_PARLAKLIK;
         this.bagli = true;
+    }
+
+    @Override
+    public String cihazTuru() {
+        return getClass().getSimpleName();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Orta";
     }
 
     @Override
@@ -185,5 +191,11 @@ public abstract class Ekran extends AkilliCihaz
         this.acik = acik && this.sonParlaklik > MIN_PARLAKLIK;
         this.parlaklik = this.acik ? this.sonParlaklik : MIN_PARLAKLIK;
         this.bagli = bagli;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', acik=" + acik + ", parlaklik=" + parlaklik
+                + "}";
     }
 }

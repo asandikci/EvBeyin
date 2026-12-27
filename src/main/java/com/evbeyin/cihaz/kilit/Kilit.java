@@ -41,6 +41,16 @@ public abstract class Kilit extends AkilliCihaz implements AcipKapatilabilir {
     /** Kilit durumu değiştiğinde çalışır. */
     protected abstract void kilitDurumuDegisti(boolean kilitli);
 
+    @Override
+    public String cihazTuru() {
+        return kilitTuru();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Düşük";
+    }
+
     /** Kilidi açar. */
     @Override
     public void ac() throws BaglantiHatasi, CihazTakilmasi {

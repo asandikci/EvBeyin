@@ -26,4 +26,13 @@ public interface DurumBildirebilir {
     default boolean cevrimiciMi() {
         return true;
     }
+
+    /**
+     * Cihazın çevrim içi durumuna göre kısa bir etiket döndürür.
+     *
+     * @return çevrim içi/çevrim dışı etiketi
+     */
+    default String durumEtiketi() {
+        return cevrimiciMi() ? "Çevrim içi" : "Çevrim dışı";
+    }
 }

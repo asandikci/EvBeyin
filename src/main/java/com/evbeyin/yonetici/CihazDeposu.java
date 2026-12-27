@@ -47,8 +47,13 @@ public class CihazDeposu<T extends AkilliCihaz> {
         return List.copyOf(ogeler);
     }
 
-    /** Sıralama gibi işlemler için değiştirilebilir kopya liste döndürür */
-    public List<T> siralamayaHazirListeAl() {
+    /**
+     * Sıralama gibi işlemler için değiştirilebilir kopya liste döndürür. Bu metot
+     * yalnızca aynı paketteki CihazYoneticisi tarafından kullanılır; dışarıdan
+     * değiştirilebilir depo kopyası alınmasını engellemek için paket içi
+     * erişimdedir.
+     */
+    List<T> siralamayaHazirListeAl() {
         return new ArrayList<>(ogeler);
     }
 

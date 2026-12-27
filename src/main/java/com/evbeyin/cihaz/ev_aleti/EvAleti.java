@@ -12,7 +12,7 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm ev aletleri için ortak temel sınıf.
  */
-public abstract class EvAleti extends AkilliCihaz implements AcipKapatilabilir, UzaktanKontrolEdilebilir {
+public class EvAleti extends AkilliCihaz implements AcipKapatilabilir, UzaktanKontrolEdilebilir {
 
     private boolean acik;
     private boolean bagli;
@@ -23,10 +23,20 @@ public abstract class EvAleti extends AkilliCihaz implements AcipKapatilabilir, 
      * @param isim
      *            cihaz ismi
      */
-    protected EvAleti(String isim) {
+    public EvAleti(String isim) {
         super(isim);
         this.acik = false;
         this.bagli = true;
+    }
+
+    @Override
+    public String cihazTuru() {
+        return getClass().getSimpleName();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Yüksek";
     }
 
     @Override
@@ -128,5 +138,10 @@ public abstract class EvAleti extends AkilliCihaz implements AcipKapatilabilir, 
     public void durumYukle(boolean acik, boolean bagli) {
         this.acik = acik;
         this.bagli = bagli;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', acik=" + acik + "}";
     }
 }

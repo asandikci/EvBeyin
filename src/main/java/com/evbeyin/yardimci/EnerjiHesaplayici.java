@@ -43,28 +43,7 @@ public final class EnerjiHesaplayici {
         if (!calisiyor) {
             return 0.0;
         }
-        return switch (cihaz.getClass().getSimpleName()) {
-            case "Abajur" -> 10.0;
-            case "TavanLambasi" -> 20.0;
-            case "Monitor" -> 35.0;
-            case "Televizyon" -> 100.0;
-            case "Hoparlor" -> 50.0;
-            case "Zil" -> 5.0;
-            case "BulasikMakinesi" -> 1800.0;
-            case "CamasirMakinesi" -> 2200.0;
-            case "Buzdolabi" -> 150.0;
-            case "Firin" -> 2500.0;
-            case "MikrodalgaFirini" -> 1200.0;
-            case "KahveMakinesi" -> 900.0;
-            case "Mikser" -> 400.0;
-            case "RobotSupurge" -> 50.0;
-            case "Klima" -> 1200.0;
-            case "Vantilator" -> 60.0;
-            case "Kombi" -> 120.0;
-            case "YogusmaliKombi" -> 110.0;
-            case "KapiSensoru", "PencereSensoru", "DumanSensoru", "HareketSensoru", "SuBaskiniSensoru" -> 1.0;
-            default -> 5.0;
-        };
+        return SistemAyarlari.getInstance().varsayilanGucWatt(cihaz.getClass().getSimpleName());
     }
 
     /**

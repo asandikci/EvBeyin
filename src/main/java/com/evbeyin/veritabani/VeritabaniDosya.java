@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.Scanner;
 
 /**
  * Veritabanı dosyalarının güvenli okunması ve atomik yazılması için yardımcı
@@ -27,11 +28,18 @@ public final class VeritabaniDosya {
      *             dosya okunamazsa
      */
     public static String oku(Path dosya) throws IOException {
-        String icerik = Files.readString(dosya, StandardCharsets.UTF_8);
-        if (!icerik.isEmpty() && icerik.charAt(0) == '\uFEFF') {
-            return icerik.substring(1);
+        StringBuilder icerik = new StringBuilder();
+        try (Scanner tarayici = new Scanner(dosya.toFile(), StandardCharsets.UTF_8)) {
+            tarayici.useDelimiter("\\A");
+            while (tarayici.hasNext()) {
+                icerik.append(tarayici.next());
+            }
         }
-        return icerik;
+        String metin = icerik.toString();
+        if (!metin.isEmpty() && metin.charAt(0) == '\uFEFF') {
+            return metin.substring(1);
+        }
+        return metin;
     }
 
     /**

@@ -28,4 +28,15 @@ public interface SicaklikAyarlanabilir {
      * @return mevcut hedef sıcaklık
      */
     double sicaklikGetir();
+
+    /**
+     * Verilen ölçümün hedef sıcaklığa yakın olup olmadığını döndürür.
+     *
+     * @param olcum
+     *            ölçülen sıcaklık
+     * @return hedefe 0.5 derece toleransla yakınsa true
+     */
+    default boolean hedefSicakliktaMi(double olcum) {
+        return Math.abs(sicaklikGetir() - olcum) <= 0.5;
+    }
 }

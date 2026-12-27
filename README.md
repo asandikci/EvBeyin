@@ -7,13 +7,13 @@
 Çalıştırmak için
 
 ```maven
-mvn compile exec:java -Dexec.mainClass="com.evbeyin.Main"
+mvn compile exec:java -Dexec.mainClass="com.evbeyin.uygulama.Main"
 ```
 
 Argüman ile çalıştırma
 
 ```maven
-mvn compile exec:java -Dexec.mainClass="com.evbeyin.Main" -Dexec.args="--yardim"
+mvn compile exec:java -Dexec.mainClass="com.evbeyin.uygulama.Main" -Dexec.args="--yardim"
 ```
 
 Kod formatını kontrol et
@@ -32,7 +32,11 @@ mvn spotless:apply
 
 Cihaz verileri `--config` ile belirtilen `.json` veya `.xml` dosyasında saklanır. Varsayılan dosya `veritabani/veritabani.json` yoludur. Kullanıcı kayıtları `veritabani/kullanicilar.json` dosyasında tutulur. Kayıtlar açılışta yüklenir, ekleme/silme/kontrol/sıfırlama sonrası otomatik kaydedilir.
 
-Konsol komutları: `yardim`, `durum`, `config`, `cihazekle`, `cihazsil`, `cihazkontrol`, `cihazsifirla`, `enerji`, `loglar`, `cikis`.
+Uygulama açılışta 13 maddelik numaralı ana menüyü gösterir; menü numarası veya komut adı yazılabilir.
+
+Konsol komutları: `yardim`, `durum`, `config`, `cihazekle`, `cihazsil`, `cihazkontrol`, `cihazsifirla`, `enerji`, `rapor`, `sirala`, `kategoriler`, `loglar`, `cikis`.
+
+Örnek veri dosyaları `ornek-veriler/` klasöründedir; `veritabani/` klasörü `.gitignore` kapsamındadır.
 
 ### Yazım Biçimi
 

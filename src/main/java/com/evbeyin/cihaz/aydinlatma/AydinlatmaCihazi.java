@@ -10,7 +10,7 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm aydınlatma cihazları için ortak temel sınıf
  */
-public abstract class AydinlatmaCihazi extends AkilliCihaz implements AcipKapatilabilir, ParlaklikAyarlanabilir {
+public class AydinlatmaCihazi extends AkilliCihaz implements AcipKapatilabilir, ParlaklikAyarlanabilir {
 
     private boolean acik;
     private int parlaklik;
@@ -27,6 +27,33 @@ public abstract class AydinlatmaCihazi extends AkilliCihaz implements AcipKapati
         this.acik = false;
         this.parlaklik = MIN_PARLAKLIK;
         this.sonParlaklik = VARSAYILAN_PARLAKLIK;
+    }
+
+    @Override
+    public String cihazTuru() {
+        return getClass().getSimpleName();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Düşük";
+    }
+
+    /**
+     * Parlaklığı doğrulayarak ayarlar.
+     *
+     * @param seviye
+     *            parlaklık seviyesi
+     * @throws GecersizDeger
+     *             parlaklık boşsa veya 0-100 aralığı dışındaysa
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     */
+    public void setParlaklik(Integer seviye) throws GecersizDeger, BaglantiHatasi {
+        if (seviye == null) {
+            throw new GecersizDeger("Parlaklık boş olamaz.");
+        }
+        parlaklikAyarla(seviye);
     }
 
     /**
@@ -153,5 +180,11 @@ public abstract class AydinlatmaCihazi extends AkilliCihaz implements AcipKapati
         this.sonParlaklik = sonParlaklik == MIN_PARLAKLIK ? VARSAYILAN_PARLAKLIK : sonParlaklik;
         this.acik = acik && this.sonParlaklik > MIN_PARLAKLIK;
         this.parlaklik = this.acik ? this.sonParlaklik : MIN_PARLAKLIK;
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', acik=" + acik + ", parlaklik=" + parlaklik
+                + "}";
     }
 }

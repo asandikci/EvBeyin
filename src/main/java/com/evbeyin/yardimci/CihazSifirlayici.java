@@ -66,6 +66,9 @@ public final class CihazSifirlayici {
             throw new GecersizDeger("Sıfırlanacak cihaz boş olamaz.");
         }
 
+        cihaz.setKatNo((byte) 1);
+        cihaz.setNominalVoltaj(220.0f);
+
         if (cihaz instanceof Kilit kilit) {
             kilit.sifreSifirla();
             kilit.durumYukle(true);

@@ -10,7 +10,7 @@ import com.evbeyin.istisna.GecersizDeger;
 /**
  * Tüm ses cihazları için ortak temel sınıf
  */
-public abstract class SesSistemi extends AkilliCihaz implements AcipKapatilabilir, SesAyarlanabilir {
+public class SesSistemi extends AkilliCihaz implements AcipKapatilabilir, SesAyarlanabilir {
 
     private boolean acik;
     private int sesSeviyesi;
@@ -29,6 +29,33 @@ public abstract class SesSistemi extends AkilliCihaz implements AcipKapatilabili
         this.sesSeviyesi = MIN_SES;
         this.sonSesSeviyesi = VARSAYILAN_SES;
         this.sessizde = false;
+    }
+
+    @Override
+    public String cihazTuru() {
+        return getClass().getSimpleName();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Orta";
+    }
+
+    /**
+     * Ses seviyesini doğrulayarak ayarlar.
+     *
+     * @param seviye
+     *            ses seviyesi
+     * @throws GecersizDeger
+     *             ses seviyesi boşsa veya 0-100 aralığı dışındaysa
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     */
+    public void setSesSeviyesi(Integer seviye) throws GecersizDeger, BaglantiHatasi {
+        if (seviye == null) {
+            throw new GecersizDeger("Ses seviyesi boş olamaz.");
+        }
+        sesAyarla(seviye);
     }
 
     /**
@@ -177,5 +204,10 @@ public abstract class SesSistemi extends AkilliCihaz implements AcipKapatilabili
         String durum = acikMi() ? "Açık" : "Kapalı";
         String sessiz = sessizdeMi() ? " (Sessizde)" : "";
         return String.format("%s - Durum: %s, Ses: %%%d%s", getIsim(), durum, sesGetir(), sessiz);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', acik=" + acik + ", ses=" + sesSeviyesi + "}";
     }
 }

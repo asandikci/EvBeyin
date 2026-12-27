@@ -36,4 +36,21 @@ public interface ParlaklikAyarlanabilir {
      * @return mevcut parlaklık değeri (0-100)
      */
     int parlaklikGetir();
+
+    /**
+     * Mevcut parlaklığı verilen adım kadar artırır.
+     *
+     * @param adim
+     *            artırılacak parlaklık miktarı
+     * @throws GecersizDeger
+     *             adım negatifse
+     * @throws BaglantiHatasi
+     *             cihazla iletişim kurulamazsa
+     */
+    default void parlakligiArtir(int adim) throws GecersizDeger, BaglantiHatasi {
+        if (adim < 0) {
+            throw new GecersizDeger("Parlaklık artış adımı negatif olamaz: " + adim);
+        }
+        parlaklikAyarla(Math.min(MAX_PARLAKLIK, parlaklikGetir() + adim));
+    }
 }

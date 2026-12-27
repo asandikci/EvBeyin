@@ -1,5 +1,6 @@
 package com.evbeyin.yardimci;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,7 +21,7 @@ public class Loglayici {
     private final Path logDosyasi;
 
     public Loglayici() {
-        this("logs/evbeyin.log");
+        this("logs" + File.separator + "evbeyin.log");
     }
 
     public Loglayici(String dosyaYolu) {

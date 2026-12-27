@@ -125,10 +125,32 @@ public abstract class Sensor extends AkilliCihaz {
      */
     public abstract boolean tetiklendiMi();
 
+    /**
+     * Sensörün türünü döndürür.
+     *
+     * @return sensör türü
+     */
+    public abstract String sensorTuru();
+
+    @Override
+    public String cihazTuru() {
+        return sensorTuru();
+    }
+
+    @Override
+    public String enerjiProfili() {
+        return "Düşük";
+    }
+
     @Override
     public String durumBildir() throws BaglantiHatasi, CihazTakilmasi {
         String durum = aktif ? "Aktif" : "Devre Dışı";
         String uyari = tetiklendiMi() ? " | UYARI: Tetiklendi!" : " | Normal";
         return String.format("%s - %s%s", getIsim(), durum, uyari);
+    }
+
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + "{isim='" + getIsim() + "', aktif=" + aktif + "}";
     }
 }

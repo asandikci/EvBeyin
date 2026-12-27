@@ -22,7 +22,7 @@ public interface UzaktanKontrolEdilebilir {
      * @param komut
      *            uygulanacak komut metnini tutan parametre
      * @throws BaglantiHatasi
-     *             cihaz çevrimdışıysa veya iletişim kurulamazsa
+     *             cihaz çevrim dışıysa veya iletişim kurulamazsa
      * @throws GecersizDeger
      *             komut boşsa veya cihaz tarafından desteklenmiyorsa
      */

@@ -63,6 +63,11 @@ public class HareketSensoru extends Sensor implements HareketAlgilayabilir {
     }
 
     @Override
+    public String sensorTuru() {
+        return "Hareket Sensörü";
+    }
+
+    @Override
     public boolean tetiklendiMi() {
         return aktifMi() && hareketVar;
     }

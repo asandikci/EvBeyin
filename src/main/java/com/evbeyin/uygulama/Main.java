@@ -1,9 +1,9 @@
-package com.evbeyin;
+package com.evbeyin.uygulama;
 
+import java.io.File;
 import java.util.Locale;
 
 import com.evbeyin.istisna.GecersizDeger;
-import com.evbeyin.uygulama.Application;
 
 public class Main {
 
@@ -26,7 +26,7 @@ public class Main {
     }
 
     private static String argumanlariIsle(String[] args) throws GecersizDeger {
-        String configYolu = "veritabani/veritabani.json";
+        String configYolu = "veritabani" + File.separator + "veritabani.json";
 
         for (int i = 0; i < args.length; i++) {
             String arg = args[i];

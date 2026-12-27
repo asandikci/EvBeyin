@@ -1,0 +1,17 @@
+{
+  "surum": 1,
+  "cihazlar": [
+    {
+      "tur": "Zil",
+      "isim": "Kapı",
+      "ozellikler": {
+        "katNo": 1,
+        "cihazNo": 1,
+        "nominalVoltaj": 220.0,
+        "acik": false,
+        "sonSes": 50,
+        "sessizde": false
+      }
+    }
+  ]
+}
