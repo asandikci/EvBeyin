@@ -54,6 +54,19 @@ public abstract class AciklikSensoru extends Sensor {
         return sonDegisimZamani;
     }
 
+    /**
+     * Kayıtlı açıklık durumunu alarmı tetiklemeden yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param sonDegisimZamani
+     *            son değişim zamanı
+     */
+    public void durumYukle(boolean acik, LocalDateTime sonDegisimZamani) {
+        this.acik = acik;
+        this.sonDegisimZamani = sonDegisimZamani;
+    }
+
     @Override
     public boolean tetiklendiMi() {
         return aktifMi() && acik;

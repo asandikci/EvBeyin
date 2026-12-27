@@ -33,6 +33,25 @@ public class DumanSensoru extends Sensor {
         }
     }
 
+    /**
+     * Duman algılanma durumunu döndürür.
+     *
+     * @return duman algılandıysa true
+     */
+    public boolean dumanAlgilandiMi() {
+        return dumanAlgilandi;
+    }
+
+    /**
+     * Kayıtlı duman durumunu alarmı tetiklemeden yükler.
+     *
+     * @param algilandi
+     *            algılanma durumu
+     */
+    public void durumYukle(boolean algilandi) {
+        this.dumanAlgilandi = algilandi;
+    }
+
     @Override
     public boolean tetiklendiMi() {
         return aktifMi() && dumanAlgilandi;

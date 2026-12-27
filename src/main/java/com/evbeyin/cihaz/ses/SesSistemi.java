@@ -141,6 +141,37 @@ public abstract class SesSistemi extends AkilliCihaz implements AcipKapatilabili
         return sessizde;
     }
 
+    /**
+     * Son kullanılan ses seviyesini döndürür.
+     *
+     * @return son ses seviyesi
+     */
+    public int sonSesSeviyesiGetir() {
+        return sonSesSeviyesi;
+    }
+
+    /**
+     * Kayıtlı ses sistemi durumunu sessizce yükler.
+     *
+     * @param acik
+     *            açık olma durumu
+     * @param sonSesSeviyesi
+     *            son ses seviyesi
+     * @param sessizde
+     *            sessizde olma durumu
+     * @throws GecersizDeger
+     *             ses seviyesi aralık dışındaysa
+     */
+    public void durumYukle(boolean acik, int sonSesSeviyesi, boolean sessizde) throws GecersizDeger {
+        if (sonSesSeviyesi < MIN_SES || sonSesSeviyesi > MAX_SES) {
+            throw new GecersizDeger("Kayıtlı ses seviyesi geçersiz: " + sonSesSeviyesi);
+        }
+        this.sonSesSeviyesi = sonSesSeviyesi == MIN_SES ? VARSAYILAN_SES : sonSesSeviyesi;
+        this.sessizde = sessizde;
+        this.acik = acik;
+        this.sesSeviyesi = acik && !sessizde ? this.sonSesSeviyesi : MIN_SES;
+    }
+
     @Override
     public String durumBildir() {
         String durum = acikMi() ? "Açık" : "Kapalı";

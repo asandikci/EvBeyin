@@ -33,6 +33,25 @@ public class SuBaskiniSensoru extends Sensor {
         }
     }
 
+    /**
+     * Su algılanma durumunu döndürür.
+     *
+     * @return su algılandıysa true
+     */
+    public boolean suAlgilandiMi() {
+        return suAlgilandi;
+    }
+
+    /**
+     * Kayıtlı su durumunu alarmı tetiklemeden yükler.
+     *
+     * @param algilandi
+     *            algılanma durumu
+     */
+    public void durumYukle(boolean algilandi) {
+        this.suAlgilandi = algilandi;
+    }
+
     @Override
     public boolean tetiklendiMi() {
         return aktifMi() && suAlgilandi;
