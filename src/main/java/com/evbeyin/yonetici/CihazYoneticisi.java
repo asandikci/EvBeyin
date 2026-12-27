@@ -1,7 +1,7 @@
 package com.evbeyin.yonetici;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
@@ -62,7 +62,7 @@ import com.evbeyin.yardimci.Loglayici;
  */
 public class CihazYoneticisi {
 
-    private final List<AkilliCihaz> cihazlar = new ArrayList<>();
+    private final CihazDeposu<AkilliCihaz> cihazDeposu = new CihazDeposu<>();
     private final Loglayici loglayici;
     private final Alarm sistemAlarmi;
     private final Veritabani veritabani;
@@ -101,7 +101,7 @@ public class CihazYoneticisi {
      * @throws GecersizDeger
      *             cihaz veya ismi geçersizse
      */
-    public void cihazEkle(AkilliCihaz cihaz) throws GecersizDeger {
+    public synchronized void cihazEkle(AkilliCihaz cihaz) throws GecersizDeger {
         if (cihaz == null) {
             throw new GecersizDeger("Cihaz boş olamaz.");
         }
@@ -109,7 +109,7 @@ public class CihazYoneticisi {
         if (isim == null || isim.isBlank()) {
             throw new GecersizDeger("Cihaz ismi boş olamaz.");
         }
-        for (AkilliCihaz mevcut : cihazlar) {
+        for (AkilliCihaz mevcut : cihazDeposu.hepsiniAl()) {
             if (mevcut.getIsim().equalsIgnoreCase(isim)) {
                 throw new GecersizDeger("Bu isimde bir cihaz zaten var: " + isim);
             }
@@ -117,7 +117,7 @@ public class CihazYoneticisi {
         if (cihaz instanceof Sensor sensor) {
             sensor.alarmBagla(sistemAlarmi);
         }
-        cihazlar.add(cihaz);
+        cihazDeposu.ekle(cihaz);
         loglayici.logla("Yeni cihaz eklendi: " + isim + " [" + cihaz.getClass().getSimpleName() + "]");
         System.out.println("Başarılı: '" + isim + "' sisteme eklendi.");
         kaydet();
@@ -132,12 +132,12 @@ public class CihazYoneticisi {
      * @throws CihazBulunamadi
      *             indeks geçersizse
      */
-    public AkilliCihaz cihazSil(int indeks) throws CihazBulunamadi {
+    public synchronized AkilliCihaz cihazSil(int indeks) throws CihazBulunamadi {
         AkilliCihaz silinen = cihazBul(indeks);
         if (silinen instanceof Sensor sensor) {
             sensor.alarmiSustur();
         }
-        cihazlar.remove(indeks);
+        cihazDeposu.sil(indeks);
         loglayici.logla("Cihaz silindi: " + silinen.getIsim() + " [" + silinen.getClass().getSimpleName() + "]");
         kaydet();
         return silinen;
@@ -148,8 +148,8 @@ public class CihazYoneticisi {
      *
      * @return cihaz listesi
      */
-    public List<AkilliCihaz> cihazlariAl() {
-        return List.copyOf(cihazlar);
+    public synchronized List<AkilliCihaz> cihazlariAl() {
+        return cihazDeposu.hepsiniAl();
     }
 
     /**
@@ -158,7 +158,7 @@ public class CihazYoneticisi {
      * @return cihaz sayısı
      */
     public int cihazSayisi() {
-        return cihazlar.size();
+        return cihazDeposu.boyut();
     }
 
     /**
@@ -171,10 +171,10 @@ public class CihazYoneticisi {
      *             indeks geçersizse
      */
     public AkilliCihaz cihazBul(int indeks) throws CihazBulunamadi {
-        if (indeks < 0 || indeks >= cihazlar.size()) {
+        if (indeks < 0 || indeks >= cihazDeposu.boyut()) {
             throw new CihazBulunamadi("Cihaz bulunamadı: indeks " + indeks);
         }
-        return cihazlar.get(indeks);
+        return cihazDeposu.getir(indeks);
     }
 
     /**
@@ -190,7 +190,7 @@ public class CihazYoneticisi {
         if (isim == null || isim.isBlank()) {
             throw new CihazBulunamadi("Cihaz ismi boş olamaz.");
         }
-        for (AkilliCihaz cihaz : cihazlar) {
+        for (AkilliCihaz cihaz : cihazDeposu.hepsiniAl()) {
             if (cihaz.getIsim().equalsIgnoreCase(isim)) {
                 return cihaz;
             }
@@ -232,14 +232,14 @@ public class CihazYoneticisi {
      *             seçilen cihaz bulunamazsa
      */
     public void cihazSil(Scanner scanner) throws GecersizDeger, CihazBulunamadi {
-        if (cihazlar.isEmpty()) {
+        if (cihazDeposu.bosMu()) {
             System.out.println("Silinecek cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
             return;
         }
 
         System.out.println("\n--- Silinecek Cihazı Seçin ---");
-        for (int i = 0; i < cihazlar.size(); i++) {
-            AkilliCihaz cihaz = cihazlar.get(i);
+        for (int i = 0; i < cihazDeposu.boyut(); i++) {
+            AkilliCihaz cihaz = cihazDeposu.getir(i);
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
@@ -276,14 +276,14 @@ public class CihazYoneticisi {
      *             cihaz yanıt vermezse
      */
     public void cihazSifirla(Scanner scanner) throws GecersizDeger, CihazBulunamadi, BaglantiHatasi, CihazTakilmasi {
-        if (cihazlar.isEmpty()) {
+        if (cihazDeposu.bosMu()) {
             System.out.println("Sıfırlanacak cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
             return;
         }
 
         System.out.println("\n--- Sıfırlanacak Cihazı Seçin ---");
-        for (int i = 0; i < cihazlar.size(); i++) {
-            AkilliCihaz cihaz = cihazlar.get(i);
+        for (int i = 0; i < cihazDeposu.boyut(); i++) {
+            AkilliCihaz cihaz = cihazDeposu.getir(i);
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
@@ -294,7 +294,7 @@ public class CihazYoneticisi {
             return;
         }
         if (secim == 0) {
-            int adet = CihazSifirlayici.tumunuSifirla(cihazlar);
+            int adet = CihazSifirlayici.tumunuSifirla(cihazDeposu.hepsiniAl());
             loglayici.logla("Tüm cihazlar sıfırlandı (" + adet + ").");
             System.out.println("Başarılı: " + adet + " cihaz sıfırlandı.");
             kaydet();
@@ -315,15 +315,15 @@ public class CihazYoneticisi {
      *             cihaz verisi geçersizse
      */
     public void enerjiRaporu() throws GecersizDeger {
-        if (cihazlar.isEmpty()) {
+        if (cihazDeposu.bosMu()) {
             System.out.println("Enerji raporu için cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
             return;
         }
 
         System.out.println("\n--- Tahmini Enerji Tüketimi ---");
         double saatlikToplam = 0.0;
-        for (int i = 0; i < cihazlar.size(); i++) {
-            AkilliCihaz cihaz = cihazlar.get(i);
+        for (int i = 0; i < cihazDeposu.boyut(); i++) {
+            AkilliCihaz cihaz = cihazDeposu.getir(i);
             double guc = EnerjiHesaplayici.anlikGucWatt(cihaz);
             double saatlik = EnerjiHesaplayici.saatlikTuketimKwh(cihaz);
             saatlikToplam += saatlik;
@@ -348,14 +348,14 @@ public class CihazYoneticisi {
      *             cihaz yanıt vermezse
      */
     public void cihazKontrol(Scanner scanner) throws GecersizDeger, CihazBulunamadi, BaglantiHatasi, CihazTakilmasi {
-        if (cihazlar.isEmpty()) {
+        if (cihazDeposu.bosMu()) {
             System.out.println("Kontrol edilecek cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
             return;
         }
 
         System.out.println("\n--- Cihaz Seçin ---");
-        for (int i = 0; i < cihazlar.size(); i++) {
-            AkilliCihaz cihaz = cihazlar.get(i);
+        for (int i = 0; i < cihazDeposu.boyut(); i++) {
+            AkilliCihaz cihaz = cihazDeposu.getir(i);
             System.out.printf("%d. %s [%s]%n", i + 1, cihaz.getIsim(), cihaz.getClass().getSimpleName());
         }
 
@@ -1006,7 +1006,7 @@ public class CihazYoneticisi {
                 if (cihaz instanceof Sensor sensor) {
                     sensor.alarmBagla(sistemAlarmi);
                 }
-                cihazlar.add(cihaz);
+                cihazDeposu.ekle(cihaz);
             }
             if (!yuklenenler.isEmpty()) {
                 loglayici.logla("Veritabanından " + yuklenenler.size() + " cihaz yüklendi.");
@@ -1027,7 +1027,7 @@ public class CihazYoneticisi {
             return;
         }
         try {
-            veritabani.cihazlariKaydet(cihazlar);
+            veritabani.cihazlariKaydet(cihazDeposu.hepsiniAl());
         } catch (GecersizDeger e) {
             System.err.println("Veritabanı kaydedilemedi: " + e.getMessage());
             loglayici.logla("Veritabanı kaydetme hatası: " + e.getMessage());
@@ -1134,6 +1134,51 @@ public class CihazYoneticisi {
             return Double.parseDouble(girdi.replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new GecersizDeger(hataMesaji, e);
+        }
+    }
+    /**
+     * Kullanıcıdan sıralama ölçütü alarak cihazları sıralar ve listeler.
+     */
+    public void cihazlariSirala(Scanner scanner) throws GecersizDeger {
+        if (cihazDeposu.bosMu()) {
+            System.out.println("Sıralanacak cihaz yok. Önce 'cihazekle' ile cihaz ekleyin.");
+            return;
+        }
+
+        int secim = secimOku(scanner, "Sıralama Ölçütü Seçin", "Geçersiz sıralama seçimi",
+            "İsme göre (A-Z / Doğal sıralama)",
+            "Enerji tüketimine göre (Yüksekten düşüğe)",
+            "Cihaz türüne göre (A-Z)");
+
+        List<AkilliCihaz> siraliListe = cihazDeposu.siralamayaHazirListeAl();
+        String baslik;
+
+        switch (secim) {
+            case 1 -> {
+                Collections.sort(siraliListe);
+                baslik = "İsme Göre Sıralı Cihazlar";
+            }
+            case 2 -> {
+                siraliListe.sort(new EnerjiTuketimComparator());
+                baslik = "Enerji Tüketimine Göre Sıralı Cihazlar";
+            }
+            case 3 -> {
+                siraliListe.sort(new CihazTuruComparator());
+                baslik = "Türe Göre Sıralı Cihazlar";
+            }
+            default -> throw new GecersizDeger("Geçersiz sıralama seçimi.");
+        }
+
+        CihazDeposu.listeyiYazdir(siraliListe, baslik);
+        CihazDeposu.ozetYazdir(siraliListe);
+    }
+    /**
+     * Arka plan threadi tarafından çağrılan eş zamanlı kayıt metodu
+     */
+    public synchronized void otomatikKaydet() {
+        if (!cihazDeposu.bosMu()) {
+            kaydet();
+            loglayici.logla("Otomatik kayıt tamamlandı (" + cihazDeposu.boyut() + " cihaz).");
         }
     }
 }
