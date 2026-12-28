@@ -38,6 +38,7 @@ Bonuslar
 --------
 Git/GitHub, Enum (KullaniciRol) ve JSON/XML veri saklama kullanılmıştır.
 
-YouTube Sunum Videosu (Liste Dışı)
+YouTube & GitHub
 ----------------------------------
-[BAĞLANTI BURAYA]
+https://youtu.be/PZ3_Q2cAJ88
+https://github.com/asandikci/EvBeyin

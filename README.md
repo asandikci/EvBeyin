@@ -1,5 +1,9 @@
 # EvBeyin - Akıllı Ev Yönetim Sistemi
 
+## YouTube & GitHub
+- https://youtu.be/PZ3_Q2cAJ88
+- https://github.com/asandikci/EvBeyin
+
 ## Geliştirme
 
 ### Komutlar
